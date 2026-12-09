@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Contact Us — {{ brand_name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Customer Desk</span>
+    <h1>Contact DRY WASH</h1>
+    <p>Reach Himanshu Yadav and the DRY WASH care team in Sector 107, Noida for bookings, bulk care, or inquiries.</p>
+  </div>
+</section>
+
+<section class="section bg-surface">
+  <div class="container grid-2" style="align-items:start;gap:36px;">
+    <div class="card">
+      <span class="eyebrow">Write to Us</span>
+      <h2 style="font-size:1.6rem;margin-bottom:14px;">Send an Inquiry</h2>
+      <form id="contactForm" class="form-grid" novalidate>
+        <div class="form-group">
+          <label for="cName">Name *</label>
+          <input id="cName" type="text" class="form-control" required placeholder="Full Name">
+        </div>
+        <div class="form-group">
+          <label for="cMobile">Mobile Number</label>
+          <input id="cMobile" type="tel" class="form-control" placeholder="8447482005">
+        </div>
+        <div class="form-group full">
+          <label for="cEmail">Email *</label>
+          <input id="cEmail" type="email" class="form-control" required placeholder="name@example.com">
+        </div>
+        <div class="form-group full">
+          <label for="cSubject">Subject *</label>
+          <input id="cSubject" type="text" class="form-control" required placeholder="Inquiry topic">
+        </div>
+        <div class="form-group full">
+          <label for="cMessage">Message *</label>
+          <textarea id="cMessage" rows="4" class="form-control" required placeholder="How can we assist you?"></textarea>
+        </div>
+        <div class="form-group full">
+          <button id="contactSubmitBtn" type="submit" class="btn btn-aqua">Send Message</button>
+          <p id="contactResultMsg" style="margin:8px 0 0;font-size:0.9rem;"></p>
+        </div>
+      </form>
+    </div>
+
+    <div style="display:grid;gap:20px;">
+      <div class="card bg-soft">
+        <span class="eyebrow">Official Contact</span>
+        <h3 style="font-size:1.35rem;margin-bottom:10px;">DRY WASH — Sector 107, Noida</h3>
+        <p style="margin-bottom:6px;"><strong>Owner:</strong> {{ owner_name }}</p>
+        <p style="margin-bottom:6px;"><strong>Address:</strong> {{ business_address }}</p>
+        <p style="margin-bottom:6px;"><strong>Phone:</strong> <a href="tel:{{ business_phone }}" style="color:var(--aqua);font-weight:700;">{{ business_phone }}</a></p>
+        <p style="margin-bottom:6px;"><strong>Email:</strong> <a href="mailto:{{ business_email }}" style="color:var(--aqua);font-weight:700;">{{ business_email }}</a></p>
+        <p style="margin-bottom:16px;"><strong>Hours:</strong> Daily, 7:30 AM – 9:30 PM</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="btn btn-whatsapp btn-sm" href="{{ whatsapp_concierge_url }}" target="_blank" rel="noopener">WhatsApp Support</a>
+          <a class="btn btn-navy btn-sm" href="{{ google_maps_url }}" target="_blank" rel="noopener">Directions on Google Maps</a>
+        </div>
+      </div>
+
+      <div class="map-frame">
+        <iframe
+          title="DRY WASH Noida Location Map"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          src="https://maps.google.com/maps?q=Shop%20No.4%20Lotus%20300%20Sector%20107%20Noida%20201304&t=&z=15&ie=UTF8&iwloc=&output=embed">
+        </iframe>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/contact.js') }}"></script>
+{% endblock %}

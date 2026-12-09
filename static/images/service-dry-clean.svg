@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none" role="img" aria-label="Eco Dry Cleaning">
+  <rect width="800" height="560" fill="#0A192F"/>
+  <circle cx="400" cy="250" r="220" fill="#00B4D8" fill-opacity="0.12"/>
+  <rect x="28" y="28" width="744" height="504" rx="18" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5"/>
+
+  <line x1="400" y1="418" x2="400" y2="478" stroke="#14B8A6" stroke-width="6"/>
+  <ellipse cx="400" cy="480" rx="88" ry="12" fill="#00B4D8" fill-opacity="0.28" stroke="#38BDF8"/>
+  <path d="M400 104C414 104 424 114 424 128V146H376V128C376 114 386 104 400 104Z" fill="#14B8A6"/>
+  <path d="M292 174L254 360L298 372L318 264L314 424C352 436 448 436 486 424L482 264L502 372L546 360L508 174L444 148L400 226L356 148L292 174Z" fill="#132D4E" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="1.5"/>
+  <polygon points="356,148 400,268 444,148" fill="#F8FAFC"/>
+  <circle cx="400" cy="296" r="4" fill="#38BDF8"/>
+  <circle cx="400" cy="336" r="4" fill="#14B8A6"/>
+
+  <path d="M196 320C180 286 218 264 198 228C184 202 206 184 196 158" stroke="#7DD3FC" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+  <path d="M604 320C620 286 582 264 602 228C616 202 594 184 604 158" stroke="#14B8A6" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/>
+
+  <text x="400" y="512" text-anchor="middle" fill="#7DD3FC" font-family="system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="3">PERC-FREE ECO DRY CLEANING &amp; STEAM</text>
+</svg>

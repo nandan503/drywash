@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Track Order — {{ brand_name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Real-Time Tracking</span>
+    <h1>Live Laundry Order Tracking</h1>
+    <p>Track all 7 garment care stages in real time. Status changes made by DRY WASH staff update automatically on this page.</p>
+  </div>
+</section>
+
+<section class="section bg-surface">
+  <div class="container" style="max-width:1080px;">
+    <div class="card" style="border-color:var(--border-accent);margin-bottom:28px;">
+      <form id="trackForm" class="form-grid" style="align-items:end;">
+        <div class="form-group">
+          <label for="trackBookingId">Booking ID *</label>
+          <input id="trackBookingId" type="text" class="form-control" required value="{{ initial_booking_id }}" placeholder="e.g. DW-2612-8F3K9A">
+        </div>
+        <div class="form-group">
+          <label for="trackMobile">Mobile Number {% if not customer_signed_in %}*{% else %}(Optional if signed in){% endif %}</label>
+          <input id="trackMobile" type="tel" class="form-control" {% if not customer_signed_in %}required{% endif %} value="{{ initial_mobile }}" placeholder="e.g. 8447482005">
+        </div>
+        <div class="form-group full" style="display:flex;flex-direction:row;gap:12px;align-items:center;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-aqua">Track Order Live</button>
+          <span id="liveStreamBadge" class="badge badge-teal" style="display:none;">Live Sync Active</span>
+          <span id="trackError" style="color:#EF4444;font-size:0.9rem;"></span>
+        </div>
+      </form>
+    </div>
+
+    <div id="trackingResult" style="display:none;" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+        <div>
+          <span class="eyebrow">Live Order Status</span>
+          <h2 id="resBookingId" style="font-size:1.85rem;margin-bottom:4px;"></h2>
+          <p id="resCustomerMeta" style="color:var(--text-muted);margin:0;"></p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <span id="resStatusBadge" class="badge badge-aqua"></span>
+          <span id="resPaymentBadge" class="badge badge-navy"></span>
+        </div>
+      </div>
+
+      <div id="cancelledBanner" style="display:none;margin-top:18px;padding:14px;border-radius:12px;background:rgba(220,38,38,0.1);border:1px solid rgba(220,38,38,0.3);color:#EF4444;">
+        <strong>Order Cancelled</strong> — See timestamped log below.
+      </div>
+
+      <div id="stepperGrid" class="tracker-steps"></div>
+
+      <div class="grid-2" style="margin-top:24px;">
+        <div>
+          <h3 style="font-size:1.25rem;margin-bottom:10px;">Order &amp; Logistics</h3>
+          <div id="resItems" style="margin-bottom:12px;"></div>
+          <div style="border-top:1px solid var(--border);padding-top:10px;font-size:0.9rem;">
+            <div class="summary-line"><span>Total Payable</span><strong id="resTotal"></strong></div>
+            <div class="summary-line"><span>Payment Method</span><strong id="resPayMethod"></strong></div>
+            <div class="summary-line"><span>Assigned Valet</span><strong id="resStaff"></strong></div>
+            <div class="summary-line"><span>Pickup Schedule</span><strong id="resPickup"></strong></div>
+            <div class="summary-line"><span>Delivery Address</span><strong id="resDeliveryAddr" style="text-align:right;max-width:260px;"></strong></div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+            <a id="resInvoiceLink" href="#" target="_blank" class="btn btn-navy btn-sm">Digital Invoice</a>
+            <a id="resWhatsappLink" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">WhatsApp Alert</a>
+            <button id="resPayBtn" type="button" class="btn btn-aqua btn-sm" style="display:none;">Pay Now (UPI / QR)</button>
+            <button id="resCancelBtn" type="button" class="btn btn-danger btn-sm" style="display:none;">Cancel Booking</button>
+          </div>
+        </div>
+
+        <div>
+          <h3 style="font-size:1.25rem;margin-bottom:10px;">Timestamped Status History</h3>
+          <div id="resHistory" style="display:grid;gap:9px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<dialog id="trackPayDialog" class="dw-dialog">
+  <div class="dialog-head">
+    <h3>Settle Order Payment</h3>
+    <button type="button" class="dialog-close" id="closeTrackPayDialog">&times;</button>
+  </div>
+  <div class="dialog-body" style="text-align:center;">
+    <div id="trackQrBox" class="qr-card" style="margin:0 auto 14px;"></div>
+    <p id="trackPayDesc" style="color:var(--text-muted);font-size:0.9rem;"></p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+      <a id="trackUpiLink" href="#" class="btn btn-navy btn-sm">Open UPI App</a>
+      <button id="trackConfirmPayBtn" type="button" class="btn btn-aqua btn-sm">Confirm Payment</button>
+    </div>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/track.js') }}"></script>
+{% endblock %}

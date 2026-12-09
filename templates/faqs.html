@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}FAQs — {{ brand_name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Help Center</span>
+    <h1>Frequently Asked Questions</h1>
+    <p>Answers on DRY WASH pickup scheduling, cancellation rules, UPI/QR payments, and PWA installation.</p>
+  </div>
+</section>
+
+<section class="section bg-surface">
+  <div class="container" style="max-width:860px;">
+    <div style="margin-bottom:24px;">
+      <label for="faqFilter" style="display:block;font-weight:700;margin-bottom:8px;">Search FAQs</label>
+      <input id="faqFilter" type="search" class="form-control" placeholder="Search cancel, UPI, QR, dark mode, install, tracking...">
+    </div>
+
+    <div id="faqList">
+      <details class="faq-item" open>
+        <summary>What is the DRY WASH booking cancellation policy?</summary>
+        <div class="faq-body">
+          You can cancel any booking directly from <strong>Track Order</strong> or <strong>Order History</strong> while the order is in <em>Booking Received</em> or <em>Pickup Scheduled</em> status. Once your clothes are collected (<em>Clothes Received</em> or later), online cancellation is locked to protect garments already in processing.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>How do UPI, QR Code, Online Payments, and Cash on Delivery work?</summary>
+        <div class="faq-body">
+          Choose your preferred payment method during booking or settle later from Track Order / Order History. DRY WASH generates a live UPI QR code and payment intent directly—we never store raw credit or debit card numbers on our servers.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>How do I install DRY WASH as an app on Android, iPhone, Windows, or Mac?</summary>
+        <div class="faq-body">
+          DRY WASH is a full Progressive Web App (PWA). On Chrome/Edge (Android, Windows, macOS), tap <strong>Install App</strong> in the navigation bar or browser address bar. On iPhone/iPad Safari, tap the <strong>Share</strong> icon and choose <strong>Add to Home Screen</strong>.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>How do the 7 live order tracking stages work?</summary>
+        <div class="faq-body">
+          Enter your <code>DW-</code> Booking ID and mobile number on <strong>Track Order</strong> to view timestamped progress across: Booking Received → Pickup Scheduled → Clothes Received → Cleaning in Progress → Quality Check → Ready for Delivery → Delivered.
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Do you offer separate Blanket Cleaning and Curtain Cleaning?</summary>
+        <div class="faq-body">
+          Yes! Blanket Cleaning (for comforters, quilts, and throws) and Curtain Cleaning (pleat-safe drapery care) are dedicated services with specialized sanitization cycles.
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const filterInput = document.getElementById('faqFilter');
+  const items = document.querySelectorAll('#faqList .faq-item');
+  if (filterInput) {
+    filterInput.addEventListener('input', () => {
+      const q = filterInput.value.trim().toLowerCase();
+      items.forEach((item) => {
+        const match = !q || item.textContent.toLowerCase().includes(q);
+        item.style.display = match ? '' : 'none';
+        if (q && match) item.open = true;
+      });
+    });
+  }
+</script>
+{% endblock %}

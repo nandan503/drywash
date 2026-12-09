@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="DRY WASH Crest">
+  <defs>
+    <linearGradient id="dwLogoGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0A192F"/>
+      <stop offset="1" stop-color="#112D4E"/>
+    </linearGradient>
+    <linearGradient id="dwAqua" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#14B8A6"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#dwLogoGrad)" stroke="url(#dwAqua)" stroke-width="2.5"/>
+  <!-- Water Droplet + Hanger Crest -->
+  <path d="M32 12C32 12 20 26 20 35C20 41.6 25.4 47 32 47C38.6 47 44 41.6 44 35C44 26 32 12 32 12Z" fill="url(#dwAqua)" fill-opacity="0.18" stroke="url(#dwAqua)" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M32 23.5C33.4 23.5 34.5 24.6 34.5 26C34.5 27.1 33.7 28 32.7 28.3L32 28.6V30.5L40.5 35.6C41.2 36 41.1 37 40.2 37.2H23.8C22.9 37 22.8 36 23.5 35.6L32 30.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="32" y="55.5" text-anchor="middle" fill="#E6F1FF" font-family="system-ui, -apple-system, sans-serif" font-size="8.2" font-weight="800" letter-spacing="1.6">DW</text>
+</svg>

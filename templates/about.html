@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}About Us — {{ brand_name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Our Standards</span>
+    <h1>About DRY WASH</h1>
+    <p>Modern fabric science, zero-perc dry cleaning, and responsive doorstep convenience built for everyday wardrobes and couture textiles.</p>
+  </div>
+</section>
+
+<section class="section bg-surface">
+  <div class="container grid-2" style="align-items:center;gap:42px;">
+    <div>
+      <img src="{{ url_for('static', filename='images/about-drywash.svg') }}" alt="DRY WASH 7-Stage Quality Protocol" style="border-radius:var(--radius-lg);box-shadow:var(--shadow-md);">
+    </div>
+    <div>
+      <span class="eyebrow">Technology Meets Craft</span>
+      <h2 class="section-title">Why Households &amp; Professionals Choose DRY WASH</h2>
+      <p style="color:var(--text-muted);">
+        Every garment entrusted to DRY WASH is tagged, inspected for stain chemistry, and processed in single-customer batches using triple-filtered soft water and biodegradable hydrocarbon solvents.
+      </p>
+      <p style="color:var(--text-muted);margin-bottom:24px;">
+        Whether you book from an Android phone, iPhone, iPad, Windows PC, or Mac, our PWA experience keeps you connected from pickup scheduling to digital invoice settlement.
+      </p>
+      <div class="grid-2" style="gap:14px;">
+        <div class="card" style="padding:18px;">
+          <strong style="font-size:1.25rem;">100% Perc-Free</strong>
+          <p style="margin:4px 0 0;font-size:0.85rem;color:var(--text-muted);">Skin-safe, odorless eco solvents gentle on wool, silk, and embroidery.</p>
+        </div>
+        <div class="card" style="padding:18px;">
+          <strong style="font-size:1.25rem;">Isolated Batches</strong>
+          <p style="margin:4px 0 0;font-size:0.85rem;color:var(--text-muted);">Your household load is never mixed with another order.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

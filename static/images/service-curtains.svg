@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none" role="img" aria-label="Curtain and Drapery Cleaning">
+  <rect width="800" height="560" fill="#F4F7FA"/>
+  <rect x="28" y="28" width="744" height="504" rx="18" stroke="#00B4D8" stroke-opacity="0.35" stroke-width="1.5"/>
+  <rect x="140" y="96" width="520" height="10" rx="5" fill="#0A192F"/>
+  <!-- Pleated Drapes -->
+  <path d="M168 106H272L284 446H156L168 106Z" fill="#0E2A47"/>
+  <path d="M272 106H356L364 446H284L272 106Z" fill="#153A5E"/>
+  <path d="M444 106H528L516 446H436L444 106Z" fill="#153A5E"/>
+  <path d="M528 106H632L644 446H516L528 106Z" fill="#0E2A47"/>
+  <!-- Window Light -->
+  <rect x="356" y="132" width="88" height="260" rx="8" fill="#E0F2FE" stroke="#38BDF8" stroke-width="1.5"/>
+  <text x="400" y="492" text-anchor="middle" fill="#0A192F" font-family="system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="3">PLEAT-SAFE CURTAIN &amp; DRAPE CARE</text>
+</svg>

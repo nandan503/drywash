@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none" role="img" aria-label="DRY WASH Quality Standard">
+  <rect width="800" height="600" rx="24" fill="#0A192F"/>
+  <rect x="28" y="28" width="744" height="544" rx="18" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5"/>
+  <circle cx="400" cy="276" r="158" stroke="#00B4D8" stroke-width="2" stroke-dasharray="7 6"/>
+  <circle cx="400" cy="276" r="130" stroke="#14B8A6" stroke-width="2"/>
+  <circle cx="400" cy="276" r="108" fill="#0F2644" stroke="#38BDF8" stroke-width="1.5"/>
+  <path d="M400 184C400 184 352 244 352 282C352 308.5 373.5 330 400 330C426.5 330 448 308.5 448 282C448 244 400 184 400 184Z" fill="#00B4D8" fill-opacity="0.22" stroke="#38BDF8" stroke-width="2.5"/>
+  <text x="400" y="294" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="26" font-weight="800" letter-spacing="4">DRY WASH</text>
+  <text x="400" y="362" text-anchor="middle" fill="#14B8A6" font-family="system-ui, sans-serif" font-size="11" font-weight="700" letter-spacing="3.5">7-STAGE QUALITY PROTOCOL</text>
+  <text x="400" y="510" text-anchor="middle" fill="#7DD3FC" font-family="system-ui, sans-serif" font-size="14" font-weight="700" letter-spacing="3">ENGINEERED FOR MODERN GARMENT CARE</text>
+</svg>

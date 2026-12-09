@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+{% block title %}Book Pickup — {{ brand_name }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">Doorstep Pickup &amp; Delivery</span>
+    <h1>Book a DRY WASH Pickup</h1>
+    <p>Select your services, enter pickup &amp; delivery addresses (with optional GPS permission or map pin), and get an instant Booking ID.</p>
+  </div>
+</section>
+
+<section class="section bg-surface">
+  <div class="container">
+    <form id="bookingForm" class="booking-layout" novalidate>
+      <div style="display:grid;gap:24px;">
+        <div class="card">
+          <span class="eyebrow">Step 1 &bull; Services &amp; Quantity</span>
+          <h2 style="font-size:1.5rem;margin-bottom:6px;">Select Laundry Services</h2>
+          <p style="color:var(--text-muted);font-size:0.89rem;margin-bottom:14px;">Adjust item quantities for one or more care services.</p>
+
+          <div class="service-picker-list" id="servicePickerList">
+            {% for svc in services %}
+            {% set is_pre = (preselected_slug == svc.slug) %}
+            <div class="service-picker-row {% if is_pre %}selected{% endif %}"
+                 data-service-id="{{ svc.id }}"
+                 data-service-name="{{ svc.name }}"
+                 data-price="{{ svc.price }}"
+                 data-unit="{{ svc.unit }}">
+              <div>
+                <strong style="font-size:0.97rem;">{{ svc.name }}</strong>
+                <div style="font-size:0.81rem;color:var(--text-muted);">
+                  ₹{{ "%.0f"|format(svc.price) }} {{ svc.unit }} &bull; {{ svc.turnaround }}
+                </div>
+              </div>
+              <div class="qty-stepper">
+                <button type="button" class="qty-dec" aria-label="Decrease {{ svc.name }}">−</button>
+                <input type="number" class="qty-input" min="0" max="500" value="{{ 1 if is_pre else 0 }}" aria-label="Quantity for {{ svc.name }}">
+                <button type="button" class="qty-inc" aria-label="Increase {{ svc.name }}">+</button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <div id="err-items" class="field-error" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <span class="eyebrow">Step 2 &bull; Contact, Location &amp; Schedule</span>
+          <h2 style="font-size:1.5rem;margin-bottom:14px;">Customer &amp; Location Details</h2>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="customer_name">Customer Name *</label>
+              <input id="customer_name" type="text" class="form-control" required
+                     value="{{ customer_profile.name if customer_profile else '' }}" placeholder="Full Name">
+              <span id="err-customer_name" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="mobile">Mobile Number *</label>
+              <input id="mobile" type="tel" class="form-control" required
+                     value="{{ customer_profile.mobile if customer_profile else '' }}" placeholder="10-digit mobile number">
+              <span id="err-mobile" class="field-error"></span>
+            </div>
+
+            <div class="form-group full">
+              <label for="email">Email Address *</label>
+              <input id="email" type="email" class="form-control" required
+                     value="{{ customer_profile.email if customer_profile else '' }}" placeholder="name@example.com">
+              <span id="err-email" class="field-error"></span>
+            </div>
+
+            {% if saved_addresses %}
+            <div class="form-group full">
+              <label for="savedAddressSelect">Use Saved Address</label>
+              <select id="savedAddressSelect" class="form-control">
+                <option value="">-- Choose a saved address or enter manually below --</option>
+                {% for addr in saved_addresses %}
+                <option value="{{ addr.address_line }}" data-lat="{{ addr.latitude or '' }}" data-lng="{{ addr.longitude or '' }}">
+                  {{ addr.label }}: {{ addr.address_line }}
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+            {% endif %}
+
+            <div class="form-group full">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <label for="pickup_address" style="margin:0;">Pickup Address *</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button id="useGpsBtn" type="button" class="btn btn-outline btn-sm">Use My GPS Location</button>
+                  <button id="toggleMapPickerBtn" type="button" class="btn btn-outline btn-sm">Select on Map</button>
+                </div>
+              </div>
+              <textarea id="pickup_address" rows="2" class="form-control" required placeholder="House / Flat No., Tower, Sector, Noida 201304">{{ customer_profile.default_address if customer_profile else '' }}</textarea>
+              <small id="gpsStatusText" style="color:var(--text-muted);"></small>
+              <span id="err-pickup_address" class="field-error"></span>
+            </div>
+
+            <div id="mapPickerWrap" class="form-group full" style="display:none;">
+              <div id="pickupLeafletMap" style="height:240px;border-radius:12px;border:1px solid var(--border-accent);"></div>
+              <small style="color:var(--text-muted);">Click anywhere on the map to pin your pickup coordinates (optional).</small>
+            </div>
+
+            <input type="hidden" id="pickup_lat">
+            <input type="hidden" id="pickup_lng">
+
+            <div class="form-group full">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                <label for="delivery_address" style="margin:0;">Delivery Address *</label>
+                <label style="font-weight:500;font-size:0.83rem;display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+                  <input id="sameAsPickupChk" type="checkbox" checked> Same as Pickup Address
+                </label>
+              </div>
+              <textarea id="delivery_address" rows="2" class="form-control" required placeholder="Delivery address">{{ customer_profile.default_address if customer_profile else '' }}</textarea>
+              <span id="err-delivery_address" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="pickup_date">Pickup Date *</label>
+              <input id="pickup_date" type="date" class="form-control" required>
+              <span id="err-pickup_date" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="pickup_time">Pickup Time *</label>
+              <select id="pickup_time" class="form-control" required>
+                {% for slot in time_slots %}
+                <option value="{{ slot }}">{{ slot }}</option>
+                {% endfor %}
+              </select>
+              <span id="err-pickup_time" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="delivery_preference">Delivery Preference *</label>
+              <select id="delivery_preference" class="form-control" required>
+                {% for label, fee in delivery_fees.items() %}
+                <option value="{{ label }}" data-fee="{{ fee }}">
+                  {{ label }} ({% if fee == 0 %}Free{% else %}+₹{{ "%.0f"|format(fee) }}{% endif %})
+                </option>
+                {% endfor %}
+              </select>
+              <span id="err-delivery_preference" class="field-error"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="payment_method">Payment Method *</label>
+              <select id="payment_method" class="form-control" required>
+                {% for pm in payment_methods %}
+                <option value="{{ pm }}">{{ pm }}</option>
+                {% endfor %}
+              </select>
+              <span id="err-payment_method" class="field-error"></span>
+            </div>
+
+            <div class="form-group full">
+              <label for="special_instructions">Special Instructions (Optional)</label>
+              <textarea id="special_instructions" rows="2" class="form-control" placeholder="Stain notes, fabric care notes, gate pass instructions..."></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="card sticky-summary" style="border-color:var(--border-accent);">
+        <span class="eyebrow">Booking Summary</span>
+        <h3 style="font-size:1.45rem;margin-bottom:12px;">Order Estimate</h3>
+        <div id="summaryItems" style="margin-bottom:14px;font-size:0.89rem;color:var(--text-muted);">
+          Select at least one service.
+        </div>
+
+        <div class="form-group" style="margin-bottom:14px;">
+          <label for="coupon_code">Discount Coupon</label>
+          <div style="display:flex;gap:8px;">
+            <input id="coupon_code" type="text" class="form-control" value="{{ preselected_coupon }}" placeholder="e.g. DRYWASH15">
+            <button id="applyCouponBtn" type="button" class="btn btn-navy btn-sm">Apply</button>
+          </div>
+          <small id="couponStatusMsg" style="color:var(--text-muted);"></small>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:12px;">
+          <div class="summary-line"><span>Clothes / Items</span><strong id="summaryQty">0</strong></div>
+          <div class="summary-line"><span>Subtotal</span><strong id="summarySubtotal">₹0.00</strong></div>
+          <div class="summary-line"><span>Delivery Fee</span><strong id="summaryDelivery">₹0.00</strong></div>
+          <div class="summary-line"><span>Coupon Savings</span><strong id="summaryDiscount" style="color:var(--turquoise-dark);">-₹0.00</strong></div>
+          <div class="summary-line"><span>GST ({{ tax_rate_percent }}%)</span><strong id="summaryTax">₹0.00</strong></div>
+          <div class="summary-total"><span>Total Payable</span><span id="summaryTotal">₹0.00</span></div>
+        </div>
+
+        <button id="submitBookingBtn" type="submit" class="btn btn-aqua" style="width:100%;margin-top:18px;">
+          Confirm Pickup Booking
+        </button>
+        <p style="font-size:0.77rem;color:var(--text-muted);text-align:center;margin:10px 0 0;">
+          Instant Booking ID &bull; Live 7-stage tracking &bull; Digital invoice
+        </p>
+      </aside>
+    </form>
+  </div>
+</section>
+
+<dialog id="bookingSuccessDialog" class="dw-dialog" aria-labelledby="confirmTitle">
+  <div class="dialog-head">
+    <h3 id="confirmTitle">Booking Confirmed</h3>
+    <button type="button" class="dialog-close" id="closeConfirmDialog" aria-label="Close">&times;</button>
+  </div>
+  <div class="dialog-body">
+    <span class="badge badge-success" style="margin-bottom:10px;">Booking Received</span>
+    <div style="background:var(--bg-soft);border:1px solid var(--border-accent);border-radius:12px;padding:14px 18px;margin-bottom:16px;">
+      <small style="text-transform:uppercase;letter-spacing:0.12em;font-weight:700;color:var(--turquoise-dark);">Unique Booking ID</small>
+      <div id="confirmedBookingId" style="font-size:1.75rem;font-weight:800;"></div>
+      <div id="confirmedMeta" style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;"></div>
+    </div>
+
+    <div id="confirmedPaymentPanel" style="display:none;margin-bottom:16px;padding:14px;border:1px solid var(--border-accent);border-radius:12px;">
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;">
+        <div id="confirmedQrBox" class="qr-card" style="padding:10px;"></div>
+        <div style="flex:1;min-width:190px;">
+          <strong id="confirmedPayTitle" style="display:block;margin-bottom:4px;">Complete Payment</strong>
+          <p style="font-size:0.84rem;color:var(--text-muted);margin:0 0 10px;">Scan the UPI QR code or confirm test-mode gateway payment. Card details are never stored on our servers.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a id="confirmUpiAppLink" href="#" class="btn btn-navy btn-sm">Open UPI App</a>
+            <button id="confirmPayNowBtn" type="button" class="btn btn-aqua btn-sm">Confirm Payment</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:9px;">
+      <a id="confirmTrackLink" href="{{ url_for('pages.track') }}" class="btn btn-navy btn-sm">Track Order Live</a>
+      <a id="confirmInvoiceLink" href="#" target="_blank" class="btn btn-outline btn-sm">Digital Invoice</a>
+      <a id="confirmWhatsappLink" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">WhatsApp Alert</a>
+    </div>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>window.DRYWASH_TAX_RATE = {{ tax_rate_percent }};</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="{{ url_for('static', filename='js/booking.js') }}"></script>
+{% endblock %}

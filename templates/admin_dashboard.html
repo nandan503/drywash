@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — {{ brand_name }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('drywash_theme');
+      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (dark ? 'dark' : 'light'));
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="admin-sidebar">
+      <div>
+        <div style="display:flex;align-items:center;gap:11px;">
+          <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="DRY WASH" style="width:38px;height:38px;">
+          <div>
+            <strong style="font-size:1.15rem;letter-spacing:0.05em;">DRY WASH</strong>
+            <div style="font-size:0.67rem;letter-spacing:0.14em;color:#38BDF8;text-transform:uppercase;">{{ admin_role }}</div>
+          </div>
+        </div>
+
+        <nav class="admin-nav" aria-label="Admin Navigation">
+          <button type="button" class="active" data-tab="overview">Overview</button>
+          <button type="button" data-tab="bookings">Orders &amp; Bookings <span id="navPendingBadge" class="badge badge-aqua">0</span></button>
+          <button type="button" data-tab="payments">Payments &amp; Invoices</button>
+          <button type="button" data-tab="analytics">Reports &amp; Analytics</button>
+          <button type="button" data-tab="customers">Customers</button>
+          <button type="button" data-tab="services">Services &amp; Pricing</button>
+          <button type="button" data-tab="staff">Staff &amp; Permissions</button>
+          <button type="button" data-tab="settings">Business Settings</button>
+          <button type="button" data-tab="coupons">Coupons</button>
+          <button type="button" data-tab="messages">Inbox <span id="navMsgBadge" class="badge badge-aqua">0</span></button>
+        </nav>
+      </div>
+
+      <div style="padding-top:18px;border-top:1px solid rgba(148,163,184,0.2);display:grid;gap:10px;">
+        <div style="font-size:0.82rem;color:#CBD5E1;">Signed in as <strong style="color:#FFFFFF;">{{ admin_name }}</strong></div>
+        <div style="display:flex;gap:8px;">
+          <button id="themeToggleBtn" type="button" class="icon-btn" title="Toggle Theme">🌙</button>
+          <a class="btn btn-outline-light btn-sm" style="flex:1;" href="{{ url_for('pages.home') }}">Customer Site</a>
+        </div>
+        <button id="adminLogoutBtn" type="button" class="btn btn-aqua btn-sm">Sign Out</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <span class="eyebrow" style="margin:0;">DRY WASH Operations</span>
+          <h1 id="adminTabTitle" style="font-size:1.85rem;margin:4px 0 0;">Dashboard Overview</h1>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          {% if admin_role in ('SUPER_ADMIN', 'ADMIN') %}
+          <a class="btn btn-outline btn-sm" href="/api/admin/reports/export">Export CSV Report</a>
+          {% endif %}
+          <button id="refreshAllBtn" type="button" class="btn btn-navy btn-sm">Refresh</button>
+        </div>
+      </div>
+
+      <!-- OVERVIEW -->
+      <section id="panel-overview" class="admin-panel active">
+        <div class="kpi-grid">
+          <div class="kpi-card"><small>Total Orders</small><strong id="kpiTotal">0</strong></div>
+          <div class="kpi-card"><small>New Bookings (Today)</small><strong id="kpiNew">0</strong></div>
+          <div class="kpi-card"><small>Pending Orders</small><strong id="kpiPending">0</strong></div>
+          <div class="kpi-card"><small>Processing Orders</small><strong id="kpiProcessing">0</strong></div>
+          <div class="kpi-card"><small>Ready for Delivery</small><strong id="kpiReady">0</strong></div>
+          <div class="kpi-card"><small>Completed Orders</small><strong id="kpiCompleted">0</strong></div>
+          <div class="kpi-card"><small>Cancelled Orders</small><strong id="kpiCancelled">0</strong></div>
+          <div class="kpi-card"><small>Total Customers</small><strong id="kpiCustomers">0</strong></div>
+          <div class="kpi-card" style="grid-column:span 2;"><small>Revenue Summary (Total / Paid / Pending)</small><strong id="kpiRevenue" style="font-size:1.35rem;">₹0.00</strong></div>
+        </div>
+
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <h2 style="font-size:1.3rem;margin-bottom:14px;">Recent Bookings</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Booking ID</th><th>Customer</th><th>Status</th><th>Total</th></tr></thead>
+                <tbody id="recentBookingsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h2 style="font-size:1.3rem;margin-bottom:14px;">Revenue by Service</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Service</th><th>Units</th><th>Revenue</th></tr></thead>
+                <tbody id="revenueByServiceBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOOKINGS -->
+      <section id="panel-bookings" class="admin-panel">
+        <div class="card">
+          <div class="admin-toolbar">
+            <input id="bookingSearchInput" type="search" class="form-control" style="max-width:280px;" placeholder="Search ID, name, mobile, email...">
+            <select id="bookingStatusFilter" class="form-control" style="max-width:210px;">
+              <option value="">All Statuses</option>
+              <option value="Booking Received">Pending (Booking Received)</option>
+              <option value="__processing__">All Processing Stages</option>
+              {% for st in order_stages %}
+              <option value="{{ st }}">{{ st }}</option>
+              {% endfor %}
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <select id="bookingPaymentFilter" class="form-control" style="max-width:170px;">
+              <option value="">All Payments</option>
+              <option value="Unpaid">Unpaid</option>
+              <option value="Paid">Paid</option>
+              <option value="Refunded">Refunded</option>
+            </select>
+            <input id="bookingDateFilter" type="date" class="form-control" style="max-width:170px;">
+            <button id="clearFiltersBtn" type="button" class="btn btn-outline btn-sm">Clear</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Booking ID</th><th>Customer</th><th>Services</th><th>Pickup</th><th>Status</th><th>Payment</th><th>Total</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminBookingsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAYMENTS -->
+      <section id="panel-payments" class="admin-panel">
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <h2 style="font-size:1.3rem;margin-bottom:12px;">Payment History</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Ref</th><th>Booking</th><th>Method</th><th>Amount</th><th>Status</th></tr></thead>
+                <tbody id="adminPaymentsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h2 style="font-size:1.3rem;margin-bottom:12px;">Record / Update Payment</h2>
+            <form id="recordPaymentForm" style="display:grid;gap:12px;">
+              <div class="form-group">
+                <label for="payBookingId">Booking ID *</label>
+                <input id="payBookingId" type="text" class="form-control" required placeholder="e.g. DW-2612-8F3K9A">
+              </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="payMethod">Payment Method</label>
+                  <select id="payMethod" class="form-control">
+                    {% for pm in payment_methods %}
+                    <option value="{{ pm }}">{{ pm }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="payStatus">Payment Status</label>
+                  <select id="payStatus" class="form-control">
+                    <option value="Paid">Paid</option>
+                    <option value="Unpaid">Unpaid</option>
+                    <option value="Refunded">Refunded</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="payRef">Transaction Reference (optional)</label>
+                <input id="payRef" type="text" class="form-control" placeholder="Auto-generated if left blank">
+              </div>
+              <button type="submit" class="btn btn-aqua btn-sm">Record Payment</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section id="panel-analytics" class="admin-panel">
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <h2 style="font-size:1.3rem;margin-bottom:14px;">7-Day Revenue Analytics</h2>
+            <div id="dailyRevenueChart" class="bar-chart"></div>
+          </div>
+          <div class="card">
+            <h2 style="font-size:1.3rem;margin-bottom:14px;">Revenue by Payment Method</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Method</th><th>Revenue</th></tr></thead>
+                <tbody id="revByPaymentBody"></tbody>
+              </table>
+            </div>
+            <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:0.84rem;color:var(--text-muted);">Paid vs Pending Revenue</div>
+                <strong id="analyticsPaidSplit">₹0.00 / ₹0.00</strong>
+              </div>
+              <a class="btn btn-aqua btn-sm" href="/api/admin/reports/export">Download CSV</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CUSTOMERS -->
+      <section id="panel-customers" class="admin-panel">
+        <div class="card">
+          <div class="admin-toolbar">
+            <input id="customerSearchInput" type="search" class="form-control" style="max-width:300px;" placeholder="Search customer name, mobile, email...">
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Customer</th><th>Mobile</th><th>Email</th><th>Orders</th><th>Total Spend</th><th>Action</th></tr></thead>
+              <tbody id="adminCustomersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- SERVICES & PRICING -->
+      <section id="panel-services" class="admin-panel">
+        <div class="card" style="margin-bottom:22px;">
+          <h2 style="font-size:1.3rem;margin-bottom:12px;">Add New Laundry Service</h2>
+          <form id="addServiceForm" class="form-grid" style="align-items:end;">
+            <div class="form-group">
+              <label for="newSvcName">Service Name *</label>
+              <input id="newSvcName" type="text" class="form-control" required placeholder="e.g. Leather Jacket Care">
+            </div>
+            <div class="form-group">
+              <label for="newSvcCategory">Category</label>
+              <input id="newSvcCategory" type="text" class="form-control" value="Specialty Care">
+            </div>
+            <div class="form-group">
+              <label for="newSvcPrice">Base Price (₹) *</label>
+              <input id="newSvcPrice" type="number" step="0.01" class="form-control" required placeholder="499">
+            </div>
+            <div class="form-group">
+              <label for="newSvcUnit">Unit</label>
+              <input id="newSvcUnit" type="text" class="form-control" value="per piece">
+            </div>
+            <div class="form-group">
+              <label for="newSvcTurn">Turnaround</label>
+              <input id="newSvcTurn" type="text" class="form-control" value="48 Hours">
+            </div>
+            <div class="form-group">
+              <label for="newSvcTag">Tagline</label>
+              <input id="newSvcTag" type="text" class="form-control" placeholder="Short description">
+            </div>
+            <div class="form-group full">
+              <button type="submit" class="btn btn-aqua btn-sm">Add Service</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size:1.3rem;margin-bottom:12px;">Manage Existing Services &amp; Pricing</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Service</th><th>Unit</th><th>Price (₹)</th><th>Turnaround</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="adminServicesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- STAFF & PERMISSIONS -->
+      <section id="panel-staff" class="admin-panel">
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <h2 style="font-size:1.3rem;margin-bottom:12px;">Staff &amp; Admin Accounts</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Name &amp; UID</th><th>Role</th><th>Department</th><th>Status</th><th>Save</th></tr></thead>
+                <tbody id="adminStaffBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h2 style="font-size:1.3rem;margin-bottom:12px;">Create Staff / Admin Account</h2>
+            <p style="font-size:0.84rem;color:var(--text-muted);margin-top:0;">Only SUPER_ADMIN can create or edit staff accounts.</p>
+            <form id="createStaffForm" style="display:grid;gap:11px;">
+              <div class="form-group"><label for="stfName">Full Name *</label><input id="stfName" type="text" class="form-control" required></div>
+              <div class="form-group"><label for="stfEmail">Email *</label><input id="stfEmail" type="email" class="form-control" required></div>
+              <div class="form-group"><label for="stfMobile">Mobile *</label><input id="stfMobile" type="tel" class="form-control" required></div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="stfRole">Role</label>
+                  <select id="stfRole" class="form-control"><option value="STAFF">STAFF</option><option value="ADMIN">ADMIN</option></select>
+                </div>
+                <div class="form-group">
+                  <label for="stfDept">Department</label>
+                  <input id="stfDept" type="text" class="form-control" value="Pickup & Delivery">
+                </div>
+              </div>
+              <div class="form-group"><label for="stfPw">Password (8+ chars, letters + numbers) *</label><input id="stfPw" type="password" class="form-control" required minlength="8"></div>
+              <button type="submit" class="btn btn-aqua btn-sm">Create Account</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- BUSINESS SETTINGS -->
+      <section id="panel-settings" class="admin-panel">
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <h2 style="font-size:1.3rem;margin-bottom:12px;">Business Settings</h2>
+            <form id="settingsForm" style="display:grid;gap:12px;">
+              <div class="form-group"><label for="setHours">Operating Hours</label><input id="setHours" type="text" class="form-control"></div>
+              <div class="form-grid">
+                <div class="form-group"><label for="setTax">Tax Rate (%)</label><input id="setTax" type="number" step="0.1" class="form-control"></div>
+                <div class="form-group"><label for="setUpi">UPI VPA</label><input id="setUpi" type="text" class="form-control"></div>
+              </div>
+              <div class="form-group"><label for="setPhone">Business Phone</label><input id="setPhone" type="text" class="form-control"></div>
+              <div class="form-group"><label for="setEmail">Business Email</label><input id="setEmail" type="email" class="form-control"></div>
+              <div class="form-group"><label for="setAddr">Business Address</label><textarea id="setAddr" rows="2" class="form-control"></textarea></div>
+              <button type="submit" class="btn btn-aqua btn-sm">Save Settings</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h2 style="font-size:1.3rem;margin-bottom:12px;">External Provider Status</h2>
+            <div id="providerStatusList" style="display:grid;gap:10px;font-size:0.9rem;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- COUPONS -->
+      <section id="panel-coupons" class="admin-panel">
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <h2 style="font-size:1.3rem;margin-bottom:12px;">Promotional Coupons</h2>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Code</th><th>Offer</th><th>Discount</th><th>Status</th><th>Toggle</th></tr></thead>
+                <tbody id="adminCouponsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h2 style="font-size:1.3rem;margin-bottom:12px;">New Coupon</h2>
+            <form id="createCouponForm" style="display:grid;gap:12px;">
+              <div class="form-group"><label for="newCouponCode">Code</label><input id="newCouponCode" type="text" class="form-control" required placeholder="DRY25"></div>
+              <div class="form-group"><label for="newCouponTitle">Title</label><input id="newCouponTitle" type="text" class="form-control" required></div>
+              <div class="form-grid">
+                <div class="form-group"><label for="newCouponType">Type</label><select id="newCouponType" class="form-control"><option value="percent">Percent (%)</option><option value="fixed">Fixed (₹)</option></select></div>
+                <div class="form-group"><label for="newCouponValue">Value</label><input id="newCouponValue" type="number" step="0.01" class="form-control" required value="15"></div>
+              </div>
+              <div class="form-grid">
+                <div class="form-group"><label for="newCouponMin">Min Order (₹)</label><input id="newCouponMin" type="number" step="0.01" class="form-control" value="400"></div>
+                <div class="form-group"><label for="newCouponMax">Max Cap (₹)</label><input id="newCouponMax" type="number" step="0.01" class="form-control" value="300"></div>
+              </div>
+              <button type="submit" class="btn btn-aqua btn-sm">Create Coupon</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- INBOX -->
+      <section id="panel-messages" class="admin-panel">
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>From</th><th>Message</th><th>Status</th><th>Update</th></tr></thead>
+              <tbody id="adminMessagesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Manage Booking Dialog -->
+  <dialog id="manageBookingDialog" class="dw-dialog">
+    <div class="dialog-head">
+      <h3 id="modalBookingTitle">Manage Booking</h3>
+      <button type="button" class="dialog-close" id="closeManageDialog">&times;</button>
+    </div>
+    <div class="dialog-body">
+      <div id="modalBookingDetails" style="margin-bottom:16px;font-size:0.89rem;"></div>
+      <form id="manageBookingForm" style="display:grid;gap:12px;">
+        <input type="hidden" id="modalBookingId">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="modalStatus">Order Stage</label>
+            <select id="modalStatus" class="form-control">
+              {% for st in order_stages %}
+              <option value="{{ st }}">{{ st }}</option>
+              {% endfor %}
+              <option value="Cancelled">Cancelled</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="modalPaymentStatus">Payment Status</label>
+            <select id="modalPaymentStatus" class="form-control">
+              <option value="Unpaid">Unpaid</option>
+              <option value="Paid">Paid</option>
+              <option value="Refunded">Refunded</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="modalStaff">Assigned Pickup / Delivery Staff</label>
+            <input id="modalStaff" type="text" class="form-control" placeholder="e.g. Suresh (Van 02)">
+          </div>
+          <div class="form-group">
+            <label for="modalConfirmedSlot">Confirmed Pickup Slot</label>
+            <input id="modalConfirmedSlot" type="text" class="form-control">
+          </div>
+          <div class="form-group full">
+            <label for="modalDeliverySlot">Confirmed Delivery Window</label>
+            <input id="modalDeliverySlot" type="text" class="form-control" placeholder="e.g. Tomorrow 05:00 PM - 07:00 PM">
+          </div>
+          <div class="form-group full">
+            <label for="modalStatusNote">Customer Status Note</label>
+            <input id="modalStatusNote" type="text" class="form-control" placeholder="Visible on customer tracking page">
+          </div>
+          <div class="form-group full">
+            <label for="modalAdminNotes">Internal Notes</label>
+            <textarea id="modalAdminNotes" rows="2" class="form-control"></textarea>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div style="display:flex;gap:8px;">
+            <a id="modalInvoiceBtn" href="#" target="_blank" class="btn btn-outline btn-sm">Invoice</a>
+            <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">WhatsApp</a>
+          </div>
+          <button type="submit" class="btn btn-aqua btn-sm">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="customerDetailDialog" class="dw-dialog">
+    <div class="dialog-head">
+      <h3 id="modalCustomerName">Customer Orders</h3>
+      <button type="button" class="dialog-close" id="closeCustomerDialog">&times;</button>
+    </div>
+    <div class="dialog-body" id="modalCustomerBody"></div>
+  </dialog>
+
+  <script>
+    window.DRYWASH_CSRF_TOKEN = {{ csrf_token | tojson }};
+    window.DRYWASH_ADMIN_ROLE = {{ admin_role | tojson }};
+  </script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+</body>
+</html>

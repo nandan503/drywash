@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — {{ brand_name }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="login-wrapper">
+  <div class="login-card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="DRY WASH" style="width:44px;height:44px;">
+      <div>
+        <span class="eyebrow" style="margin:0;">Operations Portal</span>
+        <h1 style="font-size:1.55rem;margin:0;">Owner &amp; Staff Sign In</h1>
+      </div>
+    </div>
+
+    {% if not owner_initialized %}
+    <div style="background:rgba(0,180,216,0.12);border:1px solid var(--border-accent);border-radius:12px;padding:14px;margin-bottom:16px;">
+      <strong style="display:block;margin-bottom:4px;">First-Time Setup Required</strong>
+      <p style="font-size:0.84rem;color:var(--text-muted);margin:0 0 10px;">
+        No SUPER_ADMIN owner account has been initialized yet. Complete the one-time owner registration first.
+      </p>
+      <a class="btn btn-aqua btn-sm" href="{{ url_for('pages.owner_register') }}">Go to Owner Registration</a>
+    </div>
+    {% endif %}
+
+    <form id="adminLoginForm" style="display:grid;gap:14px;">
+      <div class="form-group">
+        <label for="adminUsername">Email, Mobile, or User ID</label>
+        <input id="adminUsername" type="text" class="form-control" required autocomplete="username" placeholder="nandanhimanshu89@gmail.com">
+      </div>
+      <div class="form-group">
+        <label for="adminPassword">Password</label>
+        <input id="adminPassword" type="password" class="form-control" required autocomplete="current-password" placeholder="Enter password">
+      </div>
+      <p id="loginErrorMsg" style="color:#EF4444;font-size:0.88rem;margin:0;min-height:1.2em;"></p>
+      <button id="loginSubmitBtn" type="submit" class="btn btn-aqua" style="width:100%;">Sign In to Admin Dashboard</button>
+    </form>
+
+    <div style="margin-top:16px;display:flex;justify-content:space-between;align-items:center;font-size:0.84rem;">
+      <button id="openForgotBtn" type="button" style="background:none;border:none;color:var(--aqua);font-weight:700;cursor:pointer;padding:0;">Forgot Password?</button>
+      <span style="color:var(--text-muted);">Argon2id + RBAC</span>
+    </div>
+  </div>
+</section>
+
+<dialog id="forgotDialog" class="dw-dialog">
+  <div class="dialog-head">
+    <h3>Password Recovery</h3>
+    <button type="button" class="dialog-close" id="closeForgotDialog">&times;</button>
+  </div>
+  <div class="dialog-body">
+    <p style="color:var(--text-muted);font-size:0.9rem;margin-top:0;">Enter your registered email address to receive password reset instructions (requires SMTP configuration).</p>
+    <form id="forgotForm" style="display:grid;gap:12px;">
+      <div class="form-group">
+        <label for="forgotEmail">Registered Email</label>
+        <input id="forgotEmail" type="email" class="form-control" required placeholder="nandanhimanshu89@gmail.com">
+      </div>
+      <p id="forgotResultMsg" style="font-size:0.86rem;margin:0;"></p>
+      <button type="submit" class="btn btn-aqua btn-sm">Request Password Reset</button>
+    </form>
+  </div>
+</dialog>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const loginForm = document.getElementById('adminLoginForm');
+  const errEl = document.getElementById('loginErrorMsg');
+  const btn = document.getElementById('loginSubmitBtn');
+
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errEl.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'Signing in...';
+    try {
+      await window.DryWashUI.apiFetch('/api/admin/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          username: document.getElementById('adminUsername').value.trim(),
+          password: document.getElementById('adminPassword').value,
+        }),
+      });
+      window.location.href = '/admin';
+    } catch (err) {
+      errEl.textContent = err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Sign In to Admin Dashboard';
+    }
+  });
+
+  const forgotDialog = document.getElementById('forgotDialog');
+  document.getElementById('openForgotBtn')?.addEventListener('click', () => {
+    if (typeof forgotDialog.showModal === 'function') forgotDialog.showModal();
+    else forgotDialog.setAttribute('open', 'open');
+  });
+  document.getElementById('closeForgotDialog')?.addEventListener('click', () => {
+    if (typeof forgotDialog.close === 'function') forgotDialog.close();
+    else forgotDialog.removeAttribute('open');
+  });
+  document.getElementById('forgotForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const resMsg = document.getElementById('forgotResultMsg');
+    try {
+      const res = await window.DryWashUI.apiFetch('/api/auth/forgot-password', {
+        method: 'POST',
+        body: JSON.stringify({ email: document.getElementById('forgotEmail').value.trim() }),
+      });
+      resMsg.style.color = '#0D9488';
+      resMsg.textContent = res.message;
+    } catch (err) {
+      resMsg.style.color = '#EF4444';
+      resMsg.textContent = err.message;
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Laundry Services — {{ brand_name }}{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+  <div class="container">
+    <span class="eyebrow">8 Specialized Tiers</span>
+    <h1>DRY WASH Laundry Services</h1>
+    <p>Select any service below to begin your booking with live rates and turnaround times.</p>
+  </div>
+</section>
+
+<section class="section bg-surface">
+  <div class="container">
+    <div class="grid-3">
+      {% for svc in services %}
+      <article class="card service-card card-hover reveal">
+        <div class="service-card-media">
+          <img src="{{ svc.image_url }}" alt="{{ svc.name }}" loading="lazy">
+          {% if svc.badge %}<span class="badge">{{ svc.badge }}</span>{% endif %}
+        </div>
+        <div class="service-card-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+            <span class="eyebrow" style="margin:0;">{{ svc.category }}</span>
+            <span class="badge badge-teal">{{ svc.turnaround }}</span>
+          </div>
+          <h2 style="font-size:1.35rem;margin-bottom:8px;">{{ svc.name }}</h2>
+          <p style="font-weight:600;font-size:0.9rem;margin-bottom:6px;">{{ svc.tagline }}</p>
+          <p style="color:var(--text-muted);font-size:0.88rem;margin-bottom:18px;">{{ svc.description }}</p>
+          <div class="service-card-meta">
+            <div class="price-tag">₹{{ "%.0f"|format(svc.price) }} <span>{{ svc.unit }}</span></div>
+            <a class="btn btn-aqua btn-sm" href="{{ url_for('pages.book', service=svc.slug) }}">Select &amp; Book</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

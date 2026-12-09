@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}{{ brand_name }} — {{ brand_tagline }}{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "DryCleaningOrLaundry",
+  "name": "{{ brand_name }}",
+  "founder": "{{ owner_name }}",
+  "telephone": "{{ business_phone }}",
+  "email": "{{ business_email }}",
+  "hasMap": "{{ google_maps_url }}",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Shop No. 4, Lotus 300, Sector 107",
+    "addressLocality": "Noida",
+    "addressRegion": "Uttar Pradesh",
+    "postalCode": "201304",
+    "addressCountry": "IN"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">Sector 107, Noida &bull; Luxury Garment Care</span>
+      <h1>Freshness Engineered for <span>Every Fabric</span> You Own.</h1>
+      <p class="hero-lead">
+        DRY WASH delivers perc-free dry cleaning, RO-softened washing, precision steam ironing, and instant UPI/QR billing with real-time 7-stage pickup &amp; delivery tracking.
+      </p>
+      <div class="hero-ctas">
+        <a class="btn btn-aqua" href="{{ url_for('pages.book') }}">Book Pickup</a>
+        <a class="btn btn-outline-light" href="{{ url_for('pages.track') }}">Track Order</a>
+        <a class="btn btn-outline-light" href="{{ url_for('pages.account') }}">Customer Login</a>
+      </div>
+      <div class="hero-trust">
+        <div>
+          <strong>8 Services</strong>
+          <span>Garments, Shoes, Blankets &amp; Curtains</span>
+        </div>
+        <div>
+          <strong>Live Updates</strong>
+          <span>Real-Time 7-Stage Tracking</span>
+        </div>
+        <div>
+          <strong>Installable PWA</strong>
+          <span>Android, iOS, Windows &amp; Mac</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-media">
+      <div class="hero-frame">
+        <img src="{{ url_for('static', filename='images/hero-drywash.svg') }}" alt="DRY WASH Sector 107 Noida Garment Care">
+      </div>
+      <div class="hero-floating-card">
+        <small>Lotus 300 &bull; Sector 107</small>
+        <strong style="font-size:1.05rem;">Doorstep Pickup &amp; Live Tracking</strong>
+        <p style="margin:5px 0 0;font-size:0.8rem;color:var(--text-muted);">
+          Manual or GPS address selection, digital invoices, and WhatsApp concierge.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section bg-surface">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:34px;">
+      <div>
+        <span class="eyebrow">Care Menu</span>
+        <h2 class="section-title" style="margin-bottom:6px;">Our Laundry &amp; Dry Cleaning Services</h2>
+        <p class="section-subtitle" style="margin-bottom:0;">Live rates synced from our database. Combine multiple services in one pickup.</p>
+      </div>
+      <a class="btn btn-outline" href="{{ url_for('pages.services') }}">Explore All Services</a>
+    </div>
+
+    <div class="grid-4">
+      {% for svc in services %}
+      <article class="card service-card card-hover reveal">
+        <div class="service-card-media">
+          <img src="{{ svc.image_url }}" alt="{{ svc.name }}" loading="lazy">
+          {% if svc.badge %}<span class="badge">{{ svc.badge }}</span>{% endif %}
+        </div>
+        <div class="service-card-body">
+          <span class="eyebrow" style="margin-bottom:6px;">{{ svc.category }}</span>
+          <h3 style="font-size:1.2rem;margin-bottom:8px;">{{ svc.name }}</h3>
+          <p style="color:var(--text-muted);font-size:0.87rem;margin-bottom:16px;">{{ svc.tagline }}</p>
+          <div class="service-card-meta">
+            <div class="price-tag">₹{{ "%.0f"|format(svc.price) }} <span>{{ svc.unit }}</span></div>
+            <a class="btn btn-navy btn-sm" href="{{ url_for('pages.book', service=svc.slug) }}">Book</a>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if coupons %}
+<section class="section bg-navy">
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:30px;">
+      <div>
+        <span class="eyebrow">Promotional Offers</span>
+        <h2 class="section-title" style="margin-bottom:6px;">Active DRY WASH Coupons</h2>
+        <p class="section-subtitle" style="margin-bottom:0;">Apply a discount code directly on the Book Pickup form.</p>
+      </div>
+      <a class="btn btn-aqua" href="{{ url_for('pages.book') }}">Book with Offer</a>
+    </div>
+
+    <div class="grid-3">
+      {% for c in coupons %}
+      <div class="coupon-card reveal">
+        <div>
+          <span class="eyebrow" style="margin-bottom:6px;">Offer</span>
+          <h3 style="color:#FFFFFF;font-size:1.25rem;margin-bottom:8px;">{{ c.title }}</h3>
+          <p style="color:rgba(226,232,240,0.8);font-size:0.89rem;margin-bottom:14px;">{{ c.description }}</p>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="coupon-code-pill">{{ c.code }}</span>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-outline-light btn-sm" data-copy-coupon="{{ c.code }}">Copy</button>
+            <a class="btn btn-aqua btn-sm" href="{{ url_for('pages.book', coupon=c.code) }}">Redeem</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section bg-surface">
+  <div class="container grid-2" style="align-items:center;">
+    <div>
+      <span class="eyebrow">Visit Our Store</span>
+      <h2 class="section-title">Lotus 300, Sector 107, Noida</h2>
+      <p style="color:var(--text-muted);margin-bottom:14px;">
+        <strong>{{ business_address }}</strong>
+      </p>
+      <p style="color:var(--text-muted);margin-bottom:20px;">
+        Call <a href="tel:{{ business_phone }}" style="color:var(--aqua);font-weight:700;">{{ business_phone }}</a> or message us on WhatsApp for doorstep pickup across Sector 107 and nearby Noida neighborhoods.
+      </p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a class="btn btn-aqua" href="{{ google_maps_url }}" target="_blank" rel="noopener">Directions to DRY WASH</a>
+        <a class="btn btn-whatsapp" href="{{ whatsapp_concierge_url }}" target="_blank" rel="noopener">Chat on WhatsApp</a>
+        <a class="btn btn-outline" href="{{ url_for('pages.book') }}">Schedule Pickup</a>
+      </div>
+    </div>
+    <div class="map-frame">
+      <iframe
+        title="DRY WASH Shop No. 4 Lotus 300 Sector 107 Noida Map"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        src="https://maps.google.com/maps?q=Shop%20No.4%20Lotus%20300%20Sector%20107%20Noida%20201304&t=&z=15&ie=UTF8&iwloc=&output=embed">
+      </iframe>
+    </div>
+  </div>
+</section>
+{% endblock %}

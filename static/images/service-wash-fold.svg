@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none" role="img" aria-label="Wash and Fold Crisp Linens">
+  <defs>
+    <linearGradient id="wfAquaBg" x1="0" y1="0" x2="800" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F4F7FA"/>
+      <stop offset="1" stop-color="#E2EDF6"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#wfAquaBg)"/>
+  <circle cx="630" cy="130" r="170" fill="#00B4D8" fill-opacity="0.1"/>
+  <rect x="28" y="28" width="744" height="504" rx="18" stroke="#00B4D8" stroke-opacity="0.32" stroke-width="1.5"/>
+  <rect x="110" y="416" width="580" height="54" rx="10" fill="#0A192F"/>
+  <line x1="110" y1="418" x2="690" y2="418" stroke="#14B8A6" stroke-width="2"/>
+
+  <rect x="200" y="348" width="400" height="68" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="218" y="282" width="364" height="66" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="236" y="218" width="328" height="64" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="256" y="158" width="288" height="60" rx="14" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <rect x="384" y="156" width="32" height="262" fill="#00B4D8" fill-opacity="0.88"/>
+  <path d="M400 156C368 122 332 132 346 156C356 168 386 162 400 156Z" fill="#14B8A6"/>
+  <path d="M400 156C432 122 468 132 454 156C444 168 414 162 400 156Z" fill="#38BDF8"/>
+  <circle cx="400" cy="156" r="9" fill="#0A192F"/>
+
+  <text x="400" y="450" text-anchor="middle" fill="#7DD3FC" font-family="system-ui, sans-serif" font-size="13" font-weight="700" letter-spacing="3">HYPOALLERGENIC WASH &amp; PRECISION FOLD</text>
+</svg>

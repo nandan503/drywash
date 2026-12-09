@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Owner Registration — {{ brand_name }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="login-wrapper">
+  <div class="login-card" style="max-width:520px;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+      <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="DRY WASH" style="width:44px;height:44px;">
+      <div>
+        <span class="eyebrow" style="margin:0;">One-Time Initialization</span>
+        <h1 style="font-size:1.55rem;margin:0;">Owner Registration</h1>
+      </div>
+    </div>
+
+    <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:18px;">
+      Create the private <strong>SUPER_ADMIN</strong> owner account for DRY WASH. Once initialized, public owner registration automatically locks permanently.
+    </p>
+
+    <form id="ownerRegisterForm" style="display:grid;gap:13px;">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="ownerName">Owner Name *</label>
+          <input id="ownerName" type="text" class="form-control" required value="{{ prefill_name }}">
+        </div>
+        <div class="form-group">
+          <label for="ownerMobile">Mobile Number *</label>
+          <input id="ownerMobile" type="tel" class="form-control" required value="{{ prefill_mobile }}">
+        </div>
+        <div class="form-group full">
+          <label for="ownerEmail">Email Address *</label>
+          <input id="ownerEmail" type="email" class="form-control" required value="{{ prefill_email }}">
+        </div>
+        <div class="form-group">
+          <label for="ownerBusiness">Business</label>
+          <input id="ownerBusiness" type="text" class="form-control" value="{{ prefill_business }}" readonly>
+        </div>
+        <div class="form-group">
+          <label for="ownerRole">Assigned Role</label>
+          <input id="ownerRole" type="text" class="form-control" value="SUPER_ADMIN" readonly>
+        </div>
+        <div class="form-group full">
+          <label for="ownerPassword">Private Password (min 8 chars, letters + numbers) *</label>
+          <input id="ownerPassword" type="password" class="form-control" required minlength="8" autocomplete="new-password" placeholder="Create strong owner password">
+        </div>
+        <div class="form-group full">
+          <label for="ownerConfirmPassword">Confirm Password *</label>
+          <input id="ownerConfirmPassword" type="password" class="form-control" required minlength="8" autocomplete="new-password" placeholder="Re-enter password">
+        </div>
+      </div>
+
+      <p id="ownerRegMsg" style="color:#EF4444;font-size:0.88rem;margin:0;min-height:1.2em;"></p>
+      <button id="ownerRegBtn" type="submit" class="btn btn-aqua" style="width:100%;">Initialize SUPER_ADMIN Account</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const form = document.getElementById('ownerRegisterForm');
+  const msgEl = document.getElementById('ownerRegMsg');
+  const btn = document.getElementById('ownerRegBtn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    msgEl.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'Initializing Owner Account...';
+    try {
+      const res = await window.DryWashUI.apiFetch('/api/owner/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: document.getElementById('ownerName').value.trim(),
+          mobile: document.getElementById('ownerMobile').value.trim(),
+          email: document.getElementById('ownerEmail').value.trim(),
+          business_name: document.getElementById('ownerBusiness').value.trim(),
+          password: document.getElementById('ownerPassword').value,
+          confirm_password: document.getElementById('ownerConfirmPassword').value,
+        }),
+      });
+      window.DryWashUI.toast(`Welcome ${res.owner.name}! Owner ID: ${res.owner.owner_id}`, 'success');
+      window.location.href = '/admin';
+    } catch (err) {
+      msgEl.textContent = err.message;
+      window.DryWashUI.toast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Initialize SUPER_ADMIN Account';
+    }
+  });
+</script>
+{% endblock %}

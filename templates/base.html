@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>{% block title %}{{ brand_name }} — {{ brand_tagline }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}DRY WASH in Sector 107, Noida offers Wash & Fold, Eco Dry Cleaning, Steam Ironing, Shoe Cleaning, Blanket & Curtain Cleaning, Express Laundry, and 7-stage live tracking.{% endblock %}">
+  <meta name="theme-color" content="#0A192F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DRY WASH">
+  <link rel="manifest" href="{{ url_for('pages.manifest_file') }}">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/apple-touch-icon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      var saved = localStorage.getItem('drywash_theme');
+      var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.setAttribute('data-theme', saved || (dark ? 'dark' : 'light'));
+    })();
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <div id="appLoader" class="app-loader" aria-hidden="true">
+    <div class="loader-spinner"></div>
+    <strong style="letter-spacing:0.16em;font-size:0.95rem;">DRY WASH</strong>
+  </div>
+
+  <div class="utility-bar">
+    <div class="container utility-inner">
+      <div>Sector 107, Noida &bull; Doorstep Pickup &bull; UPI, QR &amp; Online Payments</div>
+      <div class="utility-links">
+        <a href="tel:{{ business_phone }}">{{ business_phone }}</a>
+        <a href="{{ whatsapp_concierge_url }}" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="{{ google_maps_url }}" target="_blank" rel="noopener">Directions</a>
+        {% if customer_signed_in %}
+        <a href="{{ url_for('pages.customer_dashboard') }}">Dashboard ({{ customer_name_session }})</a>
+        {% else %}
+        <a href="{{ url_for('pages.account') }}">Login / Register</a>
+        {% endif %}
+        <a href="{{ url_for('pages.admin_login') }}">Admin</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand-logo" href="{{ url_for('pages.home') }}">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="DRY WASH Logo">
+        <span class="brand-wordmark">
+          <strong>DRY WASH</strong>
+          <span>Sector 107 &bull; Noida</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="{{ url_for('pages.home') }}" class="{% if active_page == 'home' %}active{% endif %}">Home</a></li>
+          <li><a href="{{ url_for('pages.about') }}" class="{% if active_page == 'about' %}active{% endif %}">About</a></li>
+          <li><a href="{{ url_for('pages.services') }}" class="{% if active_page == 'services' %}active{% endif %}">Services</a></li>
+          <li><a href="{{ url_for('pages.pricing') }}" class="{% if active_page == 'pricing' %}active{% endif %}">Pricing</a></li>
+          <li><a href="{{ url_for('pages.track') }}" class="{% if active_page == 'track' %}active{% endif %}">Track Order</a></li>
+          <li><a href="{{ url_for('pages.order_history') }}" class="{% if active_page == 'orders' %}active{% endif %}">Orders</a></li>
+          {% if customer_signed_in %}
+          <li><a href="{{ url_for('pages.customer_dashboard') }}" class="{% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+          {% else %}
+          <li><a href="{{ url_for('pages.account') }}" class="{% if active_page == 'account' %}active{% endif %}">Account</a></li>
+          {% endif %}
+          <li><a href="{{ url_for('pages.contact') }}" class="{% if active_page == 'contact' %}active{% endif %}">Contact</a></li>
+          <li><a href="{{ url_for('pages.faqs') }}" class="{% if active_page == 'faqs' %}active{% endif %}">FAQs</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="pwaInstallBtn" type="button" class="btn btn-outline btn-sm hide-mobile" style="display:none;">Install App</button>
+        <button id="themeToggleBtn" type="button" class="icon-btn" title="Toggle Light/Dark Mode" aria-label="Toggle Light or Dark Mode">🌙</button>
+        <a class="btn btn-aqua btn-sm" href="{{ url_for('pages.book') }}">Book Pickup</a>
+        <button id="mobileMenuBtn" class="mobile-toggle" type="button" aria-label="Toggle Menu" aria-expanded="false">Menu</button>
+      </div>
+    </div>
+
+    <div id="mobileDrawer" class="mobile-drawer">
+      <a href="{{ url_for('pages.home') }}">Home</a>
+      <a href="{{ url_for('pages.about') }}">About Us</a>
+      <a href="{{ url_for('pages.services') }}">Services</a>
+      <a href="{{ url_for('pages.pricing') }}">Pricing</a>
+      <a href="{{ url_for('pages.book') }}">Book Pickup</a>
+      <a href="{{ url_for('pages.track') }}">Track Order</a>
+      {% if customer_signed_in %}
+      <a href="{{ url_for('pages.customer_dashboard') }}">Customer Dashboard</a>
+      {% else %}
+      <a href="{{ url_for('pages.account') }}">Customer Login / Register</a>
+      {% endif %}
+      <a href="{{ url_for('pages.order_history') }}">Order History</a>
+      <a href="{{ url_for('pages.contact') }}">Contact Us</a>
+      <a href="{{ url_for('pages.faqs') }}">FAQs</a>
+      <a href="{{ url_for('pages.admin_login') }}">Admin Login</a>
+      <div style="display:flex;gap:10px;margin-top:14px;">
+        <button id="mobileThemeBtn" type="button" class="btn btn-outline btn-sm">Toggle Theme</button>
+        <button id="mobileInstallBtn" type="button" class="btn btn-aqua btn-sm" style="display:none;">Install DRY WASH App</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div style="display:flex;align-items:center;gap:11px;margin-bottom:12px;">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="DRY WASH" style="width:38px;height:38px;">
+            <div>
+              <strong style="font-size:1.2rem;letter-spacing:0.06em;color:#FFFFFF;">DRY WASH</strong>
+              <div style="font-size:0.68rem;letter-spacing:0.16em;color:#38BDF8;text-transform:uppercase;">Owned by {{ owner_name }}</div>
+            </div>
+          </div>
+          <p style="font-size:0.89rem;max-width:320px;">
+            Premium laundry, perc-free dry cleaning, and 7-stage live tracked pickup &amp; delivery serving Sector 107, Noida and surrounding sectors.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn btn-whatsapp btn-sm" href="{{ whatsapp_concierge_url }}" target="_blank" rel="noopener">WhatsApp</a>
+            <a class="btn btn-outline-light btn-sm" href="{{ google_maps_url }}" target="_blank" rel="noopener">Directions</a>
+          </div>
+        </div>
+
+        <div>
+          <h4>Services &amp; Info</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('pages.home') }}">Home</a></li>
+            <li><a href="{{ url_for('pages.about') }}">About Us</a></li>
+            <li><a href="{{ url_for('pages.services') }}">Services</a></li>
+            <li><a href="{{ url_for('pages.pricing') }}">Pricing</a></li>
+            <li><a href="{{ url_for('pages.faqs') }}">FAQs</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Portals</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('pages.book') }}">Book Pickup</a></li>
+            <li><a href="{{ url_for('pages.track') }}">Track Order</a></li>
+            <li><a href="{{ url_for('pages.account') }}">Customer Login / Register</a></li>
+            <li><a href="{{ url_for('pages.order_history') }}">Order History</a></li>
+            <li><a href="{{ url_for('pages.admin_login') }}">Admin Login</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Visit DRY WASH</h4>
+          <p style="font-size:0.88rem;margin-bottom:8px;">{{ business_address }}</p>
+          <p style="font-size:0.88rem;margin-bottom:6px;">Phone: <a href="tel:{{ business_phone }}" style="color:#38BDF8;">{{ business_phone }}</a></p>
+          <p style="font-size:0.88rem;margin:0;">Email: <a href="mailto:{{ business_email }}" style="color:#38BDF8;">{{ business_email }}</a></p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 {{ brand_name }} &bull; Proprietor: {{ owner_name }}. All rights reserved.</span>
+        <span>PWA Installable &bull; Light &amp; Dark Modes &bull; Real-Time Order Tracking</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

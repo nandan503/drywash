@@ -1,0 +1,19 @@
+{
+  "name": "dry-wash-platform",
+  "version": "2.0.0",
+  "description": "DRY WASH — Premium Laundry & Garment Care Platform (PWA + Customer & Admin Portals)",
+  "private": true,
+  "scripts": {
+    "dev:backend": "python3 app.py",
+    "test:backend": "python3 -m pytest -v",
+    "export:static": "python3 scripts/export_static_frontend.py"
+  },
+  "keywords": [
+    "dry-wash",
+    "laundry",
+    "pwa",
+    "booking-system",
+    "flask"
+  ],
+  "license": "MIT"
+}

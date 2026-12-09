@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} — {{ title }} | {{ brand_name }}{% endblock %}
+{% block content %}
+<section class="section bg-surface text-center">
+  <div class="container" style="max-width:580px;">
+    <span class="badge badge-aqua" style="margin-bottom:12px;">HTTP {{ code }}</span>
+    <h1 class="section-title">{{ title }}</h1>
+    <p style="color:var(--text-muted);margin-bottom:26px;">{{ message }}</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <a class="btn btn-navy" href="{{ url_for('pages.home') }}">Return Home</a>
+      <a class="btn btn-aqua" href="{{ url_for('pages.book') }}">Book Pickup</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Offline — {{ brand_name }}{% endblock %}
+
+{% block content %}
+<section class="section bg-surface text-center">
+  <div class="container" style="max-width:560px;">
+    <span class="badge badge-aqua" style="margin-bottom:14px;">Offline Mode</span>
+    <h1 class="section-title">You Are Currently Offline</h1>
+    <p style="color:var(--text-muted);margin-bottom:24px;">
+      DRY WASH could not reach the network right now. Reconnect to Wi-Fi or mobile data to book a pickup, check live order status, or settle payments.
+    </p>
+    <button type="button" class="btn btn-aqua" onclick="window.location.reload()">Retry Connection</button>
+  </div>
+</section>
+{% endblock %}
