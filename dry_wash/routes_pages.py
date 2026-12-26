@@ -1,3 +1,5 @@
+import html
+import json
 from pathlib import Path
 from flask import Blueprint, Response, abort, current_app, redirect, render_template, request, send_from_directory, session, url_for
 
@@ -36,8 +38,100 @@ def _active_services(db):
     )
 
 
+def _spa_index_path() -> Path | None:
+    dist_dir = current_app.config.get("FRONTEND_DIST_DIR")
+    base = Path(dist_dir) if dist_dir else Path(current_app.root_path).parent / "frontend" / "dist"
+    index_path = base / "index.html"
+    return index_path if index_path.is_file() else None
+
+
+def _serve_spa(
+    *,
+    status: int = 200,
+    page_title: str = "",
+    extra_text: str = "",
+    cache_control: str = "no-cache",
+) -> Response | None:
+    """Serve the built React SPA with escaped SSR business metadata fallback."""
+    index_path = _spa_index_path()
+    if index_path is None:
+        return None
+
+    doc = index_path.read_text(encoding="utf-8")
+    settings: dict[str, str] = {}
+    try:
+        settings = get_business_settings(get_db())
+    except Exception:
+        pass
+
+    brand = settings.get("business_name") or current_app.config["BUSINESS_NAME"]
+    owner = settings.get("owner_name") or current_app.config["OWNER_NAME"]
+    email = settings.get("business_email") or current_app.config["BUSINESS_EMAIL"]
+    phone = settings.get("business_phone") or current_app.config["BUSINESS_PHONE"]
+    address = settings.get("business_address") or current_app.config["BUSINESS_ADDRESS"]
+    maps_url = settings.get("google_maps_url") or current_app.config["GOOGLE_MAPS_URL"]
+    wa_url = settings.get("whatsapp_url") or current_app.config["WHATSAPP_URL"]
+    hours = settings.get("operating_hours") or "Mon–Sun: 7:30 AM – 9:30 PM"
+
+    if page_title:
+        escaped_title = html.escape(page_title)
+        if "<title>" in doc and "</title>" in doc:
+            start = doc.index("<title>")
+            end = doc.index("</title>") + len("</title>")
+            doc = f"{doc[:start]}<title>{escaped_title}</title>{doc[end:]}"
+
+    json_ld = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "DryCleaningOrLaundry",
+            "name": brand,
+            "founder": owner,
+            "telephone": phone,
+            "email": email,
+            "address": address,
+            "hasMap": maps_url,
+            "sameAs": [wa_url],
+            "openingHours": hours,
+        },
+        ensure_ascii=False,
+    ).replace("<", "\\u003c")
+
+    head_meta = (
+        f'<meta name="dry-wash:brand" content="{html.escape(brand, quote=True)}" />'
+        f'<meta name="dry-wash:owner" content="{html.escape(owner, quote=True)}" />'
+        f'<meta name="dry-wash:email" content="{html.escape(email, quote=True)}" />'
+        f'<meta name="dry-wash:phone" content="{html.escape(phone, quote=True)}" />'
+        f'<meta name="dry-wash:address" content="{html.escape(address, quote=True)}" />'
+        f'<meta name="dry-wash:maps" content="{html.escape(maps_url, quote=True)}" />'
+        f'<script type="application/ld+json">{json_ld}</script>'
+    )
+    if "</head>" in doc:
+        doc = doc.replace("</head>", f"{head_meta}\n  </head>", 1)
+
+    extra_html = f"<p>{html.escape(extra_text)}</p>" if extra_text else ""
+    noscript_block = (
+        f'<noscript><div style="padding:24px;font-family:sans-serif">'
+        f"<h1>{html.escape(brand)} — Premium Laundry &amp; Garment Care</h1>"
+        f"<p>Owner: {html.escape(owner)} | Phone: {html.escape(phone)} | Email: {html.escape(email)}</p>"
+        f"<p>{html.escape(address)}</p>"
+        f'<p><a href="{html.escape(maps_url, quote=True)}">Google Maps Directions</a> | '
+        f'<a href="{html.escape(wa_url, quote=True)}">WhatsApp</a></p>'
+        f"{extra_html}"
+        f"</div></noscript>"
+    )
+    if "</body>" in doc:
+        doc = doc.replace("</body>", f"{noscript_block}\n  </body>", 1)
+
+    resp = Response(doc, status=status, mimetype="text/html")
+    resp.headers["Cache-Control"] = cache_control
+    return resp
+
+
 @pages_bp.get("/")
 def home():
+    spa = _serve_spa(page_title="DRY WASH — Premium Laundry & Garment Care Services")
+    if spa is not None:
+        return spa
     db = get_db()
     services = _active_services(db)
     coupons = db.query_all("SELECT * FROM coupons WHERE is_active = 1 ORDER BY id ASC LIMIT 3")
@@ -46,17 +140,26 @@ def home():
 
 @pages_bp.get("/about")
 def about():
+    spa = _serve_spa(page_title="About Us — DRY WASH")
+    if spa is not None:
+        return spa
     return render_template("about.html", active_page="about")
 
 
 @pages_bp.get("/services")
 def services():
+    spa = _serve_spa(page_title="Services — DRY WASH")
+    if spa is not None:
+        return spa
     db = get_db()
     return render_template("services.html", services=_active_services(db), active_page="services")
 
 
 @pages_bp.get("/pricing")
 def pricing():
+    spa = _serve_spa(page_title="Pricing & Estimator — DRY WASH")
+    if spa is not None:
+        return spa
     db = get_db()
     coupons = db.query_all("SELECT * FROM coupons WHERE is_active = 1 ORDER BY id ASC")
     return render_template(
@@ -70,6 +173,9 @@ def pricing():
 
 @pages_bp.get("/book")
 def book():
+    spa = _serve_spa(page_title="Book Pickup — DRY WASH")
+    if spa is not None:
+        return spa
     db = get_db()
     coupons = db.query_all("SELECT * FROM coupons WHERE is_active = 1 ORDER BY id ASC")
     preselected_slug = (request.args.get("service") or "").strip()
@@ -104,6 +210,9 @@ def book():
 
 @pages_bp.get("/track")
 def track():
+    spa = _serve_spa(page_title="Live Order Tracking — DRY WASH")
+    if spa is not None:
+        return spa
     booking_id = (request.args.get("booking_id") or "").strip().upper()
     mobile = (request.args.get("mobile") or "").strip()
     return render_template(
@@ -121,6 +230,9 @@ def track():
 def account():
     if is_customer_authenticated() and request.path in ("/login", "/register"):
         return redirect(url_for("pages.customer_dashboard"))
+    spa = _serve_spa(page_title="Customer Account — DRY WASH", cache_control="no-store")
+    if spa is not None:
+        return spa
     return render_template(
         "account.html",
         is_logged_in=is_customer_authenticated(),
@@ -132,6 +244,9 @@ def account():
 @pages_bp.get("/dashboard")
 @customer_page_required
 def customer_dashboard():
+    spa = _serve_spa(page_title="Customer Dashboard — DRY WASH", cache_control="no-store")
+    if spa is not None:
+        return spa
     return render_template(
         "customer_dashboard.html",
         csrf_token=get_csrf_token(),
@@ -141,6 +256,9 @@ def customer_dashboard():
 
 @pages_bp.get("/orders")
 def order_history():
+    spa = _serve_spa(page_title="Order History — DRY WASH", cache_control="no-store")
+    if spa is not None:
+        return spa
     return render_template(
         "orders.html",
         is_logged_in=is_customer_authenticated(),
@@ -150,21 +268,33 @@ def order_history():
 
 @pages_bp.get("/contact")
 def contact():
+    spa = _serve_spa(page_title="Contact Us — DRY WASH")
+    if spa is not None:
+        return spa
     return render_template("contact.html", active_page="contact")
 
 
 @pages_bp.get("/faqs")
 def faqs():
+    spa = _serve_spa(page_title="FAQs — DRY WASH")
+    if spa is not None:
+        return spa
     return render_template("faqs.html", active_page="faqs")
 
 
 @pages_bp.get("/offline")
 def offline():
+    spa = _serve_spa(page_title="Offline — DRY WASH")
+    if spa is not None:
+        return spa
     return render_template("offline.html", active_page="offline")
 
 
 @pages_bp.get("/reset-password")
 def reset_password():
+    spa = _serve_spa(page_title="Reset Password — DRY WASH", cache_control="no-store")
+    if spa is not None:
+        return spa
     token = (request.args.get("token") or "").strip()
     return render_template("reset_password.html", token=token, active_page="account")
 
@@ -173,6 +303,14 @@ def reset_password():
 def owner_register():
     db = get_db()
     if super_admin_exists(db):
+        spa = _serve_spa(
+            status=403,
+            page_title="Owner Registration Locked — DRY WASH",
+            extra_text="Owner registration is locked. A SUPER_ADMIN account has already been initialized for DRY WASH.",
+            cache_control="no-store",
+        )
+        if spa is not None:
+            return spa
         return (
             render_template(
                 "error.html",
@@ -182,6 +320,13 @@ def owner_register():
             ),
             403,
         )
+    spa = _serve_spa(
+        page_title="Owner Setup (SUPER_ADMIN) — DRY WASH",
+        extra_text="One-time SUPER_ADMIN initialization for DRY WASH.",
+        cache_control="no-store",
+    )
+    if spa is not None:
+        return spa
     return render_template(
         "owner_register.html",
         prefill_name=current_app.config["OWNER_NAME"],
@@ -247,6 +392,9 @@ def invoice(booking_id: str):
 def admin_login():
     if is_admin_authenticated():
         return redirect(url_for("pages.admin_dashboard"))
+    spa = _serve_spa(page_title="Admin Login — DRY WASH", cache_control="no-store")
+    if spa is not None:
+        return spa
     db = get_db()
     return render_template(
         "admin_login.html",
@@ -258,6 +406,9 @@ def admin_login():
 @pages_bp.get("/admin")
 @admin_page_required
 def admin_dashboard():
+    spa = _serve_spa(page_title="Admin Operations Console — DRY WASH", cache_control="no-store")
+    if spa is not None:
+        return spa
     return render_template(
         "admin_dashboard.html",
         admin_name=session.get("admin_name", "Himanshu Yadav"),

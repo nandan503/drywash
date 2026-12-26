@@ -1,5 +1,5 @@
 from pathlib import Path
-from flask import Flask, jsonify, render_template, request, session
+from flask import Flask, jsonify, render_template, request, send_from_directory, session
 from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
@@ -42,6 +42,34 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     app.register_blueprint(pages_bp)
     app.register_blueprint(api_bp)
+
+    dist_dir = root_dir / "frontend" / "dist"
+    app.config.setdefault("FRONTEND_DIST_DIR", str(dist_dir))
+
+    @app.get("/assets/<path:filename>")
+    def serve_frontend_assets(filename: str):
+        assets_dir = Path(app.config["FRONTEND_DIST_DIR"]) / "assets"
+        if not assets_dir.is_dir():
+            return jsonify({"error": "Frontend assets not built."}), 404
+        return send_from_directory(str(assets_dir), filename)
+
+    @app.get("/images/<path:filename>")
+    def serve_frontend_images(filename: str):
+        images_dir = Path(app.config["FRONTEND_DIST_DIR"]) / "images"
+        if not images_dir.is_dir():
+            images_dir = root_dir / "frontend" / "public" / "images"
+        if not images_dir.is_dir():
+            return jsonify({"error": "Image not found."}), 404
+        return send_from_directory(str(images_dir), filename)
+
+    @app.get("/fonts/<path:filename>")
+    def serve_frontend_fonts(filename: str):
+        fonts_dir = Path(app.config["FRONTEND_DIST_DIR"]) / "fonts"
+        if not fonts_dir.is_dir():
+            fonts_dir = root_dir / "frontend" / "public" / "fonts"
+        if not fonts_dir.is_dir():
+            return jsonify({"error": "Font not found."}), 404
+        return send_from_directory(str(fonts_dir), filename)
 
     # Apply tighter rate limits on sensitive auth endpoints
     limiter.limit("10 per minute")(app.view_functions["api.owner_register"])

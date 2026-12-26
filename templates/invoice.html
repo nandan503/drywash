@@ -3,112 +3,321 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Digital Invoice {{ booking.booking_id }} — {{ brand_name }}</title>
+  <title>Invoice {{ booking.booking_id }} — {{ brand_name }}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
   <style>
-    body { background: #E8EEF5; padding: 28px 16px; color: #0F172A; }
+    :root {
+      --washi: #f5f4f0;
+      --paper: #fbfaf7;
+      --mist: #e4ecea;
+      --indigo: #051230;
+      --slate: #34454c;
+      --cerulean: #006d7a;
+      --slate-green: #112f2c;
+      --glaucous: #b4cdc2;
+      --ivory-buff: #ebd3a2;
+      --border: #cfd4d1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 16px;
+      background: var(--washi);
+      color: var(--indigo);
+      font-family: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono {
+      font-family: "Spline Sans Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
     .invoice-sheet {
       max-width: 840px;
       margin: 0 auto;
-      background: #FFFFFF;
-      border: 1px solid rgba(0, 180, 216, 0.35);
-      border-radius: 18px;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 10px;
       padding: 36px;
-      box-shadow: 0 14px 36px rgba(10, 25, 47, 0.08);
+    }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-outline {
+      background: var(--paper);
+      color: var(--indigo);
+      border-color: var(--border);
+    }
+    .btn-whatsapp {
+      background: var(--slate-green);
+      color: var(--washi);
+    }
+    .btn-print {
+      background: var(--cerulean);
+      color: #ffffff;
+    }
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .brand-block {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .brand-block h1 {
+      margin: 0 0 4px;
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--indigo);
+      line-height: 1.1;
+    }
+    .muted {
+      font-size: 13px;
+      color: var(--slate);
+    }
+    .invoice-meta {
+      text-align: right;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 5px;
+      background: var(--indigo);
+      color: var(--washi);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .invoice-meta h2 {
+      margin: 8px 0 4px;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--indigo);
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      background: var(--mist);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+      border-radius: 8px;
+      margin-bottom: 24px;
+    }
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cerulean);
+      margin-bottom: 6px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 24px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    thead {
+      background: var(--indigo);
+      color: var(--washi);
+    }
+    th {
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 14px;
+      border-top: 1px solid var(--border);
+      color: var(--indigo);
+    }
+    .text-right { text-align: right; }
+    .footer-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .qr-card {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+    .totals {
+      min-width: 290px;
+      margin-left: auto;
+    }
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 6px 0;
+      color: var(--slate);
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-line strong {
+      color: var(--indigo);
+    }
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 0 2px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--indigo);
+    }
+    .invoice-note {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--slate);
+      text-align: center;
+    }
+    @media (max-width: 640px) {
+      .invoice-sheet { padding: 20px; }
+      .info-grid { grid-template-columns: 1fr; }
+      .invoice-meta { text-align: left; }
+      .totals { width: 100%; min-width: 0; }
     }
     @media print {
-      body { background: #FFFFFF; padding: 0; }
-      .invoice-sheet { box-shadow: none; border: none; padding: 10px; }
+      body { background: #ffffff; padding: 0; }
+      .no-print { display: none !important; }
+      .invoice-sheet { border: none; border-radius: 0; padding: 12px; max-width: none; }
+      .info-grid { background: #f5f4f0; }
     }
   </style>
 </head>
 <body>
   <div class="invoice-sheet">
-    <div class="no-print" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:14px;border-bottom:1px solid rgba(15,23,42,0.1);">
-      <a class="btn btn-outline btn-sm" href="{{ url_for('pages.track', booking_id=booking.booking_id, mobile=booking.mobile) }}">Back to Track Order</a>
+    <div class="toolbar no-print">
+      <a class="btn btn-outline" href="{{ url_for('pages.track', booking_id=booking.booking_id, mobile=booking.mobile) }}">Back to tracking</a>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <a class="btn btn-whatsapp btn-sm" href="{{ whatsapp_url }}" target="_blank" rel="noopener">Share on WhatsApp</a>
-        <button type="button" class="btn btn-aqua btn-sm" onclick="window.print()">Print / Save PDF</button>
+        <a class="btn btn-whatsapp" href="{{ whatsapp_url }}" target="_blank" rel="noopener">Share on WhatsApp</a>
+        <button type="button" class="btn btn-print" onclick="window.print()">Print or save PDF</button>
       </div>
     </div>
 
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:24px;">
-      <div style="display:flex;align-items:center;gap:12px;">
-        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="DRY WASH" style="width:48px;height:48px;">
+    <div class="header-row">
+      <div class="brand-block">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="DRY WASH" style="width:48px;height:48px;border-radius:4px;">
         <div>
-          <h1 style="font-size:1.65rem;margin:0;color:#0A192F;">DRY WASH</h1>
-          <div style="font-size:0.82rem;color:#475569;">{{ business_address }}</div>
-          <div style="font-size:0.82rem;color:#475569;">{{ business_phone }} &bull; {{ business_email }}</div>
+          <h1>DRY WASH</h1>
+          <div class="muted">{{ business_address }}</div>
+          <div class="muted mono">{{ business_phone }} · {{ business_email }}</div>
         </div>
       </div>
 
-      <div style="text-align:right;">
-        <span class="badge badge-navy">Digital Tax Invoice</span>
-        <h2 style="font-size:1.4rem;margin:8px 0 4px;color:#0A192F;">{{ booking.invoice_number }}</h2>
-        <div style="font-size:0.84rem;color:#475569;">Booking ID: <strong>{{ booking.booking_id }}</strong></div>
-        <div style="font-size:0.84rem;color:#475569;">Date: {{ booking.created_at[:10] }}</div>
-        <div style="font-size:0.84rem;">Payment: <strong>{{ booking.payment_status }}</strong> ({{ booking.payment_method }})</div>
+      <div class="invoice-meta">
+        <span class="badge">Digital tax invoice</span>
+        <h2 class="mono">{{ booking.invoice_number }}</h2>
+        <div class="muted">Booking ID: <strong class="mono">{{ booking.booking_id }}</strong></div>
+        <div class="muted">Date: <span class="mono">{{ booking.created_at[:10] }}</span></div>
+        <div class="muted">Payment: <strong>{{ booking.payment_status }}</strong> ({{ booking.payment_method }})</div>
         {% if booking.payment_reference %}
-        <div style="font-size:0.78rem;color:#0D9488;">Ref: {{ booking.payment_reference }}</div>
+        <div class="mono" style="font-size:12px;color:var(--cerulean);margin-top:2px;">Ref: {{ booking.payment_reference }}</div>
         {% endif %}
       </div>
     </div>
 
-    <div class="grid-2" style="background:#F4F7FA;padding:16px 20px;border-radius:12px;margin-bottom:22px;">
+    <div class="info-grid">
       <div>
-        <small style="text-transform:uppercase;letter-spacing:0.1em;color:#0D9488;font-weight:800;">Customer</small>
-        <div style="font-weight:700;margin-top:4px;">{{ booking.customer_name }}</div>
-        <div style="font-size:0.88rem;color:#475569;">{{ booking.mobile }} &bull; {{ booking.email }}</div>
-        <div style="font-size:0.88rem;color:#475569;"><strong>Pickup:</strong> {{ booking.pickup_address }}</div>
-        <div style="font-size:0.88rem;color:#475569;"><strong>Delivery:</strong> {{ booking.delivery_address or booking.pickup_address }}</div>
+        <div class="section-label">Customer</div>
+        <div style="font-weight:700;margin-bottom:2px;">{{ booking.customer_name }}</div>
+        <div class="muted"><span class="mono">{{ booking.mobile }}</span> · {{ booking.email }}</div>
+        <div class="muted" style="margin-top:6px;"><strong>Pickup:</strong> {{ booking.pickup_address }}</div>
+        <div class="muted"><strong>Delivery:</strong> {{ booking.delivery_address or booking.pickup_address }}</div>
       </div>
       <div>
-        <small style="text-transform:uppercase;letter-spacing:0.1em;color:#0D9488;font-weight:800;">Pickup &amp; Delivery</small>
-        <div style="font-size:0.89rem;margin-top:4px;"><strong>Status:</strong> {{ booking.status }}</div>
-        <div style="font-size:0.89rem;"><strong>Pickup:</strong> {{ booking.pickup_date }} ({{ booking.pickup_slot_confirmed or booking.pickup_time }})</div>
-        <div style="font-size:0.89rem;"><strong>Delivery:</strong> {{ booking.delivery_preference }}</div>
+        <div class="section-label">Pickup and delivery</div>
+        <div class="muted" style="margin-bottom:2px;"><strong>Status:</strong> {{ booking.status }}</div>
+        <div class="muted"><strong>Pickup:</strong> <span class="mono">{{ booking.pickup_date }}</span> ({{ booking.pickup_slot_confirmed or booking.pickup_time }})</div>
+        <div class="muted"><strong>Delivery:</strong> {{ booking.delivery_preference }}</div>
       </div>
     </div>
 
-    <div class="table-wrap" style="margin-bottom:22px;">
+    <div class="table-wrap">
       <table>
         <thead>
-          <tr><th>Service</th><th>Unit</th><th>Rate</th><th>Qty</th><th style="text-align:right;">Line Total</th></tr>
+          <tr>
+            <th>Service</th>
+            <th>Unit</th>
+            <th>Rate</th>
+            <th>Qty</th>
+            <th class="text-right">Line total</th>
+          </tr>
         </thead>
         <tbody>
           {% for item in items %}
           <tr>
             <td><strong>{{ item.service_name }}</strong></td>
-            <td>{{ item.unit }}</td>
-            <td>₹{{ "%.2f"|format(item.unit_price) }}</td>
-            <td>{{ item.quantity }}</td>
-            <td style="text-align:right;"><strong>₹{{ "%.2f"|format(item.line_total) }}</strong></td>
+            <td class="muted">{{ item.unit }}</td>
+            <td class="mono">₹{{ "%.2f"|format(item.unit_price) }}</td>
+            <td class="mono">{{ item.quantity }}</td>
+            <td class="text-right mono"><strong>₹{{ "%.2f"|format(item.line_total) }}</strong></td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
 
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;">
-      <div class="qr-card" style="border:1px solid rgba(0,180,216,0.35);">
+    <div class="footer-grid">
+      <div class="qr-card">
         {{ qr_svg | safe }}
-        <small style="font-weight:700;">UPI ID: {{ upi_vpa }}</small>
+        <small class="mono" style="font-weight:600;color:var(--indigo);">UPI ID: {{ upi_vpa }}</small>
       </div>
 
-      <div style="min-width:290px;margin-left:auto;">
-        <div class="summary-line"><span>Subtotal</span><strong>₹{{ "%.2f"|format(booking.subtotal) }}</strong></div>
-        <div class="summary-line"><span>Delivery Fee</span><strong>₹{{ "%.2f"|format(booking.delivery_fee) }}</strong></div>
+      <div class="totals">
+        <div class="summary-line"><span>Subtotal</span><strong class="mono">₹{{ "%.2f"|format(booking.subtotal) }}</strong></div>
+        <div class="summary-line"><span>Delivery fee</span><strong class="mono">₹{{ "%.2f"|format(booking.delivery_fee) }}</strong></div>
         {% if booking.discount_amount > 0 %}
-        <div class="summary-line"><span>Discount ({{ booking.coupon_code }})</span><strong style="color:#0D9488;">-₹{{ "%.2f"|format(booking.discount_amount) }}</strong></div>
+        <div class="summary-line"><span>Discount ({{ booking.coupon_code }})</span><strong class="mono" style="color:var(--cerulean);">-₹{{ "%.2f"|format(booking.discount_amount) }}</strong></div>
         {% endif %}
-        <div class="summary-line"><span>GST ({{ tax_rate_percent }}%)</span><strong>₹{{ "%.2f"|format(booking.tax_amount) }}</strong></div>
-        <div class="summary-total"><span>Grand Total</span><span>₹{{ "%.2f"|format(booking.total_amount) }}</span></div>
+        <div class="summary-line"><span>GST ({{ tax_rate_percent }}%)</span><strong class="mono">₹{{ "%.2f"|format(booking.tax_amount) }}</strong></div>
+        <div class="summary-total"><span>Grand total</span><span class="mono">₹{{ "%.2f"|format(booking.total_amount) }}</span></div>
       </div>
     </div>
 
-    <div style="margin-top:28px;padding-top:14px;border-top:1px solid rgba(15,23,42,0.1);font-size:0.8rem;color:#475569;text-align:center;">
-      DRY WASH Digital Invoice &bull; Track live order status anytime at {{ tracking_url }}
+    <div class="invoice-note">
+      DRY WASH digital invoice · Track live status at <span class="mono">{{ tracking_url }}</span>
     </div>
   </div>
 </body>

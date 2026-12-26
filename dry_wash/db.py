@@ -118,7 +118,7 @@ DEFAULT_SERVICES = [
         "price": 119.0,
         "unit": "per kg",
         "turnaround": "48 Hours",
-        "image_url": "/static/images/service-wash-fold.svg",
+        "image_url": "/images/service-wash-fold.jpg",
         "badge": "Most Popular",
         "sort_order": 1,
     },
@@ -131,7 +131,7 @@ DEFAULT_SERVICES = [
         "price": 239.0,
         "unit": "per piece",
         "turnaround": "48 Hours",
-        "image_url": "/static/images/service-dry-clean.svg",
+        "image_url": "/images/service-dry-clean.jpg",
         "badge": "Signature Care",
         "sort_order": 2,
     },
@@ -144,7 +144,7 @@ DEFAULT_SERVICES = [
         "price": 45.0,
         "unit": "per piece",
         "turnaround": "24 Hours",
-        "image_url": "/static/images/hero-drywash.svg",
+        "image_url": "/images/service-steam-iron.jpg",
         "badge": "",
         "sort_order": 3,
     },
@@ -157,7 +157,7 @@ DEFAULT_SERVICES = [
         "price": 549.0,
         "unit": "per piece",
         "turnaround": "72 Hours",
-        "image_url": "/static/images/service-dry-clean.svg",
+        "image_url": "/images/hero-atelier.jpg",
         "badge": "Couture Care",
         "sort_order": 4,
     },
@@ -170,7 +170,7 @@ DEFAULT_SERVICES = [
         "price": 379.0,
         "unit": "per pair",
         "turnaround": "48 Hours",
-        "image_url": "/static/images/service-shoe-care.svg",
+        "image_url": "/images/service-shoe-care.jpg",
         "badge": "Specialist",
         "sort_order": 5,
     },
@@ -183,7 +183,7 @@ DEFAULT_SERVICES = [
         "price": 399.0,
         "unit": "per piece",
         "turnaround": "72 Hours",
-        "image_url": "/static/images/service-wash-fold.svg",
+        "image_url": "/images/service-blanket-care.jpg",
         "badge": "Allergen Free",
         "sort_order": 6,
     },
@@ -196,7 +196,7 @@ DEFAULT_SERVICES = [
         "price": 299.0,
         "unit": "per panel",
         "turnaround": "72 Hours",
-        "image_url": "/static/images/service-curtains.svg",
+        "image_url": "/images/service-curtain-care.jpg",
         "badge": "Home Care",
         "sort_order": 7,
     },
@@ -209,7 +209,7 @@ DEFAULT_SERVICES = [
         "price": 219.0,
         "unit": "per kg",
         "turnaround": "6 Hours",
-        "image_url": "/static/images/hero-drywash.svg",
+        "image_url": "/images/about-atelier.jpg",
         "badge": "6-Hour Express",
         "sort_order": 8,
     },
@@ -594,6 +594,20 @@ def _migration_002_seed_catalog(db: DBConnection, app) -> None:
             )
 
 
+def _migration_003_update_service_images(db: DBConnection) -> None:
+    """Update legacy /static/images/*.svg catalog paths to the photography in /images/*.jpg."""
+    now = utc_now_iso()
+    for svc in DEFAULT_SERVICES:
+        db.execute(
+            """
+            UPDATE services
+            SET image_url = ?, updated_at = ?
+            WHERE slug = ? AND image_url LIKE '/static/images/%'
+            """,
+            (svc["image_url"], now, svc["slug"]),
+        )
+
+
 def run_migrations(app) -> None:
     """Apply versioned idempotent database migrations."""
     db = open_connection(app.config["DATABASE_URL"])
@@ -612,6 +626,7 @@ def run_migrations(app) -> None:
         migrations = [
             ("001_initial_schema", lambda conn: _migration_001_schema(conn)),
             ("002_seed_catalog_and_settings", lambda conn: _migration_002_seed_catalog(conn, app)),
+            ("003_update_service_images", lambda conn: _migration_003_update_service_images(conn)),
         ]
         for version, fn in migrations:
             already = db.query_one("SELECT id FROM schema_migrations WHERE version = ?", (version,))

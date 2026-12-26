@@ -22,5 +22,11 @@ venv/
 .vscode/
 .idea/
 
-# Exported static build
+# Exported static build & Node
 dist_static/
+node_modules/
+*.tsbuildinfo
+
+# Local design inspection scratch output & installed agent skills (122M)
+.taste-skill/
+.agents/

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>DRY WASH — Laundry &amp; Garment Care in Sector 107, Noida</title>
+    <meta
+      name="description"
+      content="DRY WASH at Shop No. 4, Lotus 300, Sector 107, Noida offers Wash & Fold, Dry Cleaning, Steam Ironing, Premium Garment Care, Shoe Cleaning, Blanket & Curtain Cleaning, Express Laundry, and 7-stage live tracking."
+    />
+    <meta name="theme-color" content="#051230" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="DRY WASH" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/images/favicon.svg" />
+    <link rel="apple-touch-icon" href="/images/apple-touch-icon.png" />
+    <!-- Self-hosted Anybody + Public Sans from Taste Skill (keep OFL.txt in /fonts/) -->
+    <link rel="stylesheet" href="/fonts/font.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      crossorigin=""
+    />
+    <script>
+      (function () {
+        var saved = localStorage.getItem('drywash_theme');
+        var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved || (dark ? 'dark' : 'light');
+        if (theme === 'dark') document.documentElement.classList.add('dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-DtQXC8JI.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BL9-PCjH.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+  </body>
+</html>

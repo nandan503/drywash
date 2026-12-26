@@ -1,0 +1,361 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Anybody", "Public Sans", system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Sanzo Wada — A Dictionary of Color Combinations (Plate #139, #1, #7, #11) */
+  --color-indigo: #051230;
+  --color-navy: #051230;
+  --color-salvia: #97acc8;
+  --color-mist: #b5d1cc;
+  --color-mist-soft: #e4ecea;
+  --color-glaucous: #b4cdc2;
+  --color-slate-green: #112f2c;
+  --color-slate-ink: #34454c;
+  --color-cerulean: #0093a5;
+  --color-aqua: #0093a5;
+  --color-aqua-deep: #006d7a;
+  --color-turquoise: #006d7a;
+  --color-turquoise-deep: #112f2c;
+  --color-ivory-buff: #ebd3a2;
+  --color-english-red: #d96629;
+  --color-madder: #762c19;
+  --color-washi: #f5f4f0;
+  --color-warm-gray: #a1a39a;
+  --color-surface-low: var(--surface-low);
+  --color-surface-high: var(--surface-high);
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+}
+
+/* Sanzo Wada Light Mode (Washi Paper + Deep Indigo Plate #139) */
+:root {
+  --background: #f5f4f0;
+  --foreground: #051230;
+  --card: #fbfaf7;
+  --card-foreground: #051230;
+  --popover: #fbfaf7;
+  --popover-foreground: #051230;
+  --primary: #051230;
+  --primary-foreground: #f5f4f0;
+  --secondary: #e4ecea;
+  --secondary-foreground: #051230;
+  --muted: #eceae3;
+  --muted-foreground: #34454c;
+  --accent: #b5d1cc;
+  --accent-foreground: #051230;
+  --destructive: #762c19;
+  --destructive-foreground: #fbfaf7;
+  --border: #cfd4d1;
+  --input: #b8bfbc;
+  --ring: #006d7a;
+  --surface-low: #e4ecea;
+  --surface-high: #d7e2df;
+}
+
+/* Sanzo Wada Dark Mode (Deep Indigo Night + Salvia Blue / Neutral Gray) */
+.dark {
+  --background: #050c1d;
+  --foreground: #edf2f4;
+  --card: #0d182e;
+  --card-foreground: #edf2f4;
+  --popover: #111f3b;
+  --popover-foreground: #edf2f4;
+  --primary: #b5d1cc;
+  --primary-foreground: #051230;
+  --secondary: #152544;
+  --secondary-foreground: #dce7ef;
+  --muted: #111f3b;
+  --muted-foreground: #a5b5c2;
+  --accent: #1d3257;
+  --accent-foreground: #b5d1cc;
+  --destructive: #e68a5c;
+  --destructive-foreground: #050c1d;
+  --border: #213456;
+  --input: #2e456e;
+  --ring: #97acc8;
+  --surface-low: #091326;
+  --surface-high: #152442;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    overflow-x: clip;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 610;
+    font-stretch: 78%;
+    letter-spacing: -0.005em;
+    line-height: 1.06;
+    word-spacing: 0.025em;
+  }
+}
+
+.ts-title {
+  font-family: "Anybody", "Public Sans", system-ui, sans-serif;
+  font-weight: 610;
+  letter-spacing: var(--taste-gap-anybody, -0.005em);
+  line-height: 1.04;
+  font-stretch: 78%;
+  word-spacing: 0.025em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.glass-surface {
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.shadow-atelier {
+  box-shadow: 0 8px 24px -8px rgba(5, 18, 48, 0.06);
+}
+
+.dark .shadow-atelier {
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+}
+
+.shadow-atelier-lg {
+  box-shadow: 0 18px 42px -14px rgba(5, 18, 48, 0.14);
+}
+
+/* Taste Skill salon opening layout */
+.ts-salon {
+  box-sizing: border-box;
+  display: grid;
+  isolation: isolate;
+  --space: clamp(min(1.25rem, 6vw), 3.8vw, 5.5rem);
+  min-block-size: min(88svh, 76vw);
+  padding: clamp(1.5rem, 3.2vw, 3.5rem) var(--space);
+  gap: clamp(0.85rem, 1.8vw, 2.25rem);
+  align-items: center;
+  grid-template-columns: 5fr 0.75fr 4.25fr 2fr;
+  grid-template-rows: auto 1fr auto auto;
+  grid-template-areas:
+    "index . other other"
+    "work . other other"
+    "work . title title"
+    "work . context context";
+}
+
+.ts-salon > * {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.ts-salon > .ts-index {
+  grid-area: index;
+  align-self: start;
+}
+
+.ts-salon > .title {
+  grid-area: title;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-size: clamp(2.15rem, 5.2vw, 6.2rem);
+  line-height: 1.03;
+  align-self: end;
+}
+
+.ts-salon > .context {
+  grid-area: context;
+  max-inline-size: 42ch;
+  line-height: 1.5;
+  align-self: start;
+}
+
+.ts-salon > .other {
+  grid-area: other;
+  align-self: start;
+  padding-inline-end: 6%;
+}
+
+.ts-salon > .work {
+  grid-area: work;
+  align-self: end;
+}
+
+@media (max-width: 820px) {
+  .ts-salon {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
+    grid-template-areas:
+      "index"
+      "title"
+      "context"
+      "work"
+      "other";
+    min-block-size: auto;
+    padding-block: 2rem;
+  }
+
+  .ts-salon > .other {
+    padding-inline-end: 0;
+  }
+}
+
+/* Taste Skill alternating editorial flow (piece-2..piece-8) */
+.ts-flow {
+  --side: clamp(1.25rem, 4vw, 5.5rem);
+  --gap: clamp(1.25rem, 2.2vw, 2.75rem);
+}
+
+.ts-flow-band {
+  box-sizing: border-box;
+  display: grid;
+  padding-inline: var(--side);
+  padding-block: clamp(3.5rem, 7vw, 6.5rem);
+  gap: var(--gap);
+  align-items: center;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.ts-flow-band > * {
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.ts-flow-band > .heading {
+  grid-area: heading;
+  font-size: clamp(1.8rem, 3.2vw, 3.6rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.ts-flow-band > .context {
+  grid-area: context;
+  max-inline-size: 46ch;
+  line-height: 1.55;
+}
+
+.ts-flow-band > .work {
+  grid-area: work;
+}
+
+.ts-flow-band > .other {
+  grid-area: other;
+}
+
+.ts-flow-band > .records {
+  grid-area: records;
+}
+
+.ts-flow-band > .action {
+  grid-area: action;
+}
+
+.ts-piece-2 {
+  grid-template-areas: ". heading heading heading heading ." ". work work work work work";
+}
+
+.ts-piece-3 {
+  grid-template-areas: "other other . . heading heading" "other other work work work work";
+}
+
+.ts-piece-4 {
+  grid-template-areas: "records records records records records records" ". . work work work work";
+}
+
+.ts-piece-5 {
+  grid-template-areas: "heading heading heading . context context";
+}
+
+.ts-piece-6 {
+  grid-template-areas: ". heading heading heading heading ." "records records records records records records";
+  align-items: start;
+}
+
+.ts-piece-7 {
+  grid-template-areas: "work work work work . ." "work work work work other other" ". . context context other other";
+}
+
+.ts-piece-8 {
+  grid-template-areas: "work work . context context context" "work work . action action action";
+}
+
+@media (max-width: 820px) {
+  .ts-flow-band {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 3rem;
+  }
+
+  .ts-piece-2 {
+    grid-template-areas: "heading" "work";
+  }
+
+  .ts-piece-3 {
+    grid-template-areas: "heading" "work" "other";
+  }
+
+  .ts-piece-4 {
+    grid-template-areas: "records" "work";
+  }
+
+  .ts-piece-5 {
+    grid-template-areas: "heading" "context";
+  }
+
+  .ts-piece-6 {
+    grid-template-areas: "heading" "records";
+  }
+
+  .ts-piece-7 {
+    grid-template-areas: "work" "context" "other";
+  }
+
+  .ts-piece-8 {
+    grid-template-areas: "work" "context" "action";
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none" role="img" aria-label="DRY WASH Hanko Seal">
+  <!-- Notched Japanese hanko seal frame (Sanzo Wada Deep Indigo #051230) -->
+  <path
+    d="M15 8H85A7 7 0 0 0 92 15V85A7 7 0 0 0 85 92H15A7 7 0 0 0 8 85V15A7 7 0 0 0 15 8Z"
+    stroke="#051230"
+    stroke-width="3.4"
+    stroke-linejoin="round"
+  />
+  <!-- Outer folded-ribbon D/W monogram (symmetric x=22..78) -->
+  <path
+    d="M22 21H35C44.5 21 50.5 26.8 54.4 37.2L63.5 63.4L70 57V21H78V64L63.5 78.5L50 65L36.5 78.5L22 64V21Z"
+    stroke="#051230"
+    stroke-width="3.2"
+    stroke-linejoin="round"
+  />
+  <!-- Left D inner aperture -->
+  <path
+    d="M30 29H34.5C39.8 29 43.4 32.6 45.8 39.2L46.7 41.6C41.8 45.8 39.4 52.8 42.4 59.8L36.5 65.7L30 59.2V29Z"
+    stroke="#051230"
+    stroke-width="3.0"
+    stroke-linejoin="round"
+  />
+  <!-- Clean water droplet nestled inside the crossing pleat -->
+  <path
+    d="M50.1 47.4C47.9 50.6 47.1 52.8 47.1 54.6C47.1 56.9 48.5 58.6 50.3 58.6C52.1 58.6 53.5 56.9 53.5 54.6C53.5 52.8 52.6 50.6 50.1 47.4Z"
+    stroke="#051230"
+    stroke-width="2.4"
+    stroke-linejoin="round"
+  />
+  <!-- Single Sanzo Wada Cerulean Blue (#0093a5) floating registration dot -->
+  <circle cx="59.4" cy="24.5" r="4.3" fill="#0093a5" />
+</svg>

@@ -177,6 +177,54 @@ def health():
     )
 
 
+@api_bp.get("/public/meta")
+def public_meta():
+    """Return authoritative DRY WASH metadata, session summaries, and CSRF token."""
+    db = get_db()
+    settings = get_business_settings(db)
+    raw_tax = settings.get("tax_rate_percent")
+    try:
+        tax_rate = float(raw_tax) if raw_tax not in (None, "") else float(current_app.config["TAX_RATE_PERCENT"])
+    except (TypeError, ValueError):
+        tax_rate = float(current_app.config["TAX_RATE_PERCENT"])
+
+    customer_summary = None
+    if is_customer_authenticated():
+        customer_summary = {
+            "id": session.get("customer_id"),
+            "name": session.get("customer_name", ""),
+            "role": session.get("customer_role", "CUSTOMER"),
+        }
+
+    admin_summary = None
+    if is_admin_authenticated():
+        admin_summary = {
+            "uid": session.get("admin_uid", ""),
+            "name": session.get("admin_name", ""),
+            "email": session.get("admin_email", ""),
+            "role": session.get("admin_role", ""),
+        }
+
+    return jsonify(
+        {
+            "brand_name": settings.get("business_name") or current_app.config["BUSINESS_NAME"],
+            "owner_name": settings.get("owner_name") or current_app.config["OWNER_NAME"],
+            "business_email": settings.get("business_email") or current_app.config["BUSINESS_EMAIL"],
+            "business_phone": settings.get("business_phone") or current_app.config["BUSINESS_PHONE"],
+            "whatsapp_url": settings.get("whatsapp_url") or current_app.config["WHATSAPP_URL"],
+            "business_address": settings.get("business_address") or current_app.config["BUSINESS_ADDRESS"],
+            "google_maps_url": settings.get("google_maps_url") or current_app.config["GOOGLE_MAPS_URL"],
+            "operating_hours": settings.get("operating_hours") or "Mon–Sun: 7:30 AM – 9:30 PM",
+            "tax_rate_percent": tax_rate,
+            "upi_vpa": settings.get("upi_vpa") or current_app.config["UPI_VPA"],
+            "owner_initialized": super_admin_exists(db),
+            "customer": customer_summary,
+            "admin": admin_summary,
+            "csrf_token": get_csrf_token(),
+        }
+    )
+
+
 @api_bp.get("/services")
 def list_services():
     db = get_db()
@@ -1803,7 +1851,7 @@ def admin_create_service():
     unit = (data.get("unit") or "per piece").strip()
     turnaround = (data.get("turnaround") or "48 Hours").strip()
     badge = (data.get("badge") or "").strip()
-    image_url = (data.get("image_url") or "/static/images/service-wash-fold.svg").strip()
+    image_url = (data.get("image_url") or "/images/service-wash-fold.jpg").strip()
 
     try:
         price = float(data.get("price") or 0)
