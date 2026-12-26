@@ -20,10 +20,13 @@ The v2 frontend is built with **React 19, Vite, TypeScript, Tailwind CSS v4, and
 
 ## Documentation Index
 
+- **[CHANGELOG.md](./CHANGELOG.md)** — Release history (`v2.0.0`, `v1.0.0`) and version notes.
 - **[DESIGN.md](./DESIGN.md)** — Sanzo Wada light/dark color system, typography, Japanese *hanko* seal mark, and UI conventions.
+- **[SECURITY.md](./SECURITY.md)** — Vulnerability reporting contact and implemented security controls.
 - **[docs/API.md](./docs/API.md)** — Complete REST & Server-Sent Events (SSE) API reference.
 - **[docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md)** — PostgreSQL, Render, static export, HTTPS, PWA, and environment variables guide.
 - **[docs/TESTING.md](./docs/TESTING.md)** — Automated test, build, and end-to-end verification instructions.
+- **[docs/RELEASES.md](./docs/RELEASES.md)** — `v2.0.0` release notes, upgrade steps, and tagging checklist.
 
 ---
 
